@@ -3,7 +3,7 @@
 A relaxing 3D controller game about paddling, fishing, and befriending one tabby cat.
 **Status: paddling prototype playable. Fishing, the cat, and everything else are still design only.**
 
-Play: `game/play-prototype.sh` (needs Godot 4.8). Change how paddling feels: `game/boat/paddling_tuning.tres`.
+Play: `./row` (needs Godot 4.8). Try the buoy race experiment: `./row race`. [All commands](commands-to-play-edit-and-test.md). Change how paddling feels: `game/boat/paddling_tuning.tres`.
 
 New here? Read [the one-pager](docs/game-design-one-pager.md), then open only the file your task needs.
 
@@ -11,6 +11,8 @@ New here? Read [the one-pager](docs/game-design-one-pager.md), then open only th
 
 ```
 NOTES-what-to-do-next.md                        start here to pick up where we left off
+commands-to-play-edit-and-test.md               how to run everything
+row                                             the short command itself
 game/                                           the Godot project, grouped by feature
 docs/
   game-design-one-pager.md                      the whole game on one page

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# One short command for the game. See commands-to-play-edit-and-test.md.
+game="$(dirname "$(readlink -f "$0")")/game"
+play="$game/play-prototype.sh"
+
+run_tests() {
+	local logs failed=0 name
+	logs="$(mktemp -d)"
+	declare -A jobs
+	for name in test_paddling_feel test_buoy_race; do
+		timeout 120 "$play" --headless --script "res://tests/$name.gd" > "$logs/$name" 2>&1 &
+		jobs[$name]=$!
+	done
+	for name in "${!jobs[@]}"; do
+		if wait "${jobs[$name]}"; then
+			echo "$name: passed"
+		else
+			echo "$name: FAILED"
+			cat "$logs/$name"
+			failed=1
+		fi
+	done
+	rm -r "$logs"
+	return $failed
+}
+
+case "${1:-lake}" in
+	lake) exec "$play" "${@:2}" ;;
+	race) exec "$play" "${@:2}" res://race/buoy_race.tscn ;;
+	edit) exec "$play" --editor "${@:2}" ;;
+	test) run_tests ;;
+	help|-h|--help)
+		echo "row         play the calm lake"
+		echo "row race    play the buoy race"
+		echo "row edit    open the project in Godot"
+		echo "row test    run all the tests" ;;
+	*) echo "Unknown command: $1. Try: row help" >&2; exit 2 ;;
+esac
