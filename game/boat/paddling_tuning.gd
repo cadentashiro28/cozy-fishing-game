@@ -26,10 +26,20 @@ extends Resource
 @export_group("Rumble")
 ## How long each paddle stroke rumbles. A full stroke is about 0.55 seconds in the water.
 @export var stroke_rumble_seconds := 0.3
-@export var stroke_rumble_strength := 0.15
+@export var stroke_rumble_strength := 0.075
 ## How long a well-timed boost rumbles.
 @export var boost_rumble_seconds := 0.45
-@export var boost_rumble_strength := 0.6
+@export var boost_rumble_strength := 0.3
+
+@export_group("View")
+## Degrees the view widens at full speed. 0 turns this off.
+@export var speed_view_widening := 8.0
+## Boat speed, in m/s, where the view is widest.
+@export var widest_view_speed := 5.0
+## Extra degrees for a moment after a perfectly timed boost. 0 turns this off.
+@export var boost_view_pulse := 3.0
+## Seconds for that pulse to mostly fade.
+@export var boost_view_pulse_seconds := 0.35
 
 @export_group("Boat")
 ## Low values glide farther.

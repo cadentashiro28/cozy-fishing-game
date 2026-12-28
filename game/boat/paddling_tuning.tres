@@ -1,6 +1,8 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" format=3 uid="uid://cjmtjc1rw6gaq"]
 
-[ext_resource type="Script" path="res://boat/paddling_tuning.gd" id="1"]
+[ext_resource type="Script" uid="uid://dl61twkfwh35x" path="res://boat/paddling_tuning.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
+speed_view_widening = 10.0
+boost_view_pulse = 5.0
