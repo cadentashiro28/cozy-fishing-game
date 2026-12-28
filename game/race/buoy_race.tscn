@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://world/paddling_lake.tscn" id="1"]
 [ext_resource type="Script" path="res://race/buoy_race.gd" id="2"]
 [ext_resource type="Script" path="res://race/race_course_shapes.gd" id="3"]
 [ext_resource type="Script" path="res://race/race_hud.gd" id="4"]
+[ext_resource type="Script" path="res://race/ghost_boat.gd" id="5"]
 
 [node name="BuoyRace" instance=ExtResource("1")]
 
@@ -19,6 +20,9 @@ boat = NodePath("../Boat")
 
 [node name="CourseShapes" type="Node3D" parent="Race"]
 script = ExtResource("3")
+
+[node name="Ghost" type="Node3D" parent="Race"]
+script = ExtResource("5")
 
 [node name="RaceDisplay" type="CanvasLayer" parent="Race" node_paths=PackedStringArray("boat")]
 script = ExtResource("4")

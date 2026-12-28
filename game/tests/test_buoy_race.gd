@@ -40,6 +40,7 @@ func _initialize() -> void:
 	var seconds := drive(400.0, 1)
 	check("a full lap can be finished", race.laps_done == 1, seconds)
 	check("careful paddling avoids every crash", race.crashes == 0, race.crashes)
+	check_recording()
 	check("lap time is recorded", race.best_lap > 30.0 and is_equal_approx(race.best_lap, race.last_lap), race.best_lap)
 	tear_down()
 
@@ -82,6 +83,42 @@ func _initialize() -> void:
 
 	print("ALL PASSED" if failures == 0 else "%d FAILED" % failures)
 	quit(1 if failures else 0)
+
+
+func check_recording() -> void:
+	var run: RefCounted = race.best_run
+	check("the best lap is recorded from start to finish", absf(run.count() * run.SECONDS_BETWEEN - race.best_lap) < 0.2, run.count())
+	var course := race.course
+	var start: Vector3 = run.at(0.0).position
+	var finish: Vector3 = run.at(run.lap_seconds).position
+	check("the ghost starts and ends at the line", start.distance_to(course.point_at(0.0)) < 7.0 and finish.distance_to(course.point_at(0.0)) < 7.0, finish.distance_to(course.point_at(0.0)))
+	var biggest_step := 0.0
+	for i in int(run.lap_seconds * 60.0):
+		biggest_step = maxf(biggest_step, run.at(i / 60.0).position.distance_to(run.at((i + 1) / 60.0).position))
+	check("the ghost moves smoothly", biggest_step < 0.15, biggest_step)
+
+	# A slower lap must not replace it, and a faster one must.
+	race.lap_time = race.best_lap + 5.0
+	race.progress = course.length * (race.laps_done + 1)
+	race.step(DELTA)
+	check("a slower lap keeps the old ghost", race.best_run == run and race.last_lap > race.best_lap, race.last_lap)
+	race.lap_time = race.best_lap - 5.0
+	race.progress = course.length * (race.laps_done + 1)
+	race.step(DELTA)
+	check("a faster lap replaces the ghost", race.best_run != run and race.best_lap == race.last_lap, race.best_lap)
+
+	var folder := OS.get_cache_dir().path_join("buoy_race_test_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path := folder.path_join("lap.dat")
+	var copy: RefCounted = run.get_script().new()
+	check("a missing file loads nothing", not copy.load_from(path), 0.0)
+	check("a lap survives saving and loading", run.save_to(path) and copy.load_from(path) and copy.moments == run.moments and copy.lap_seconds == run.lap_seconds, copy.count())
+	var broken := FileAccess.open(path, FileAccess.WRITE)
+	broken.store_var({format = 1, lap_seconds = 5.0, moments = PackedFloat32Array([1.0, 2.0])})
+	broken.close()
+	check("a damaged file is ignored", not run.get_script().new().load_from(path), 0.0)
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(folder)
 
 
 func set_up() -> void:

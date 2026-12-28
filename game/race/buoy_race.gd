@@ -2,6 +2,7 @@ extends Node
 ## Runs the race: laps, times, and what happens when the boat hits something.
 
 const Course := preload("res://race/race_course.gd")
+const Recording := preload("res://race/lap_recording.gd")
 
 ## The hull as circles: metres in front of the boat's middle, radius.
 const HULL: Array[Vector2] = [Vector2(1.6, 0.35), Vector2(0.6, 0.6), Vector2(-0.5, 0.62), Vector2(-1.2, 0.55)]
@@ -18,6 +19,8 @@ const HULL_REACH := 2.0
 @export var reed_drag := 0.7
 ## How far behind the start line the boat waits, in metres.
 @export var run_up := 16.0
+## Where the best lap is kept between sessions.
+@export var save_folder := "user://"
 
 var course := Course.new()
 var lap_time := 0.0
@@ -28,12 +31,19 @@ var crashes := 0
 var has_started := false
 ## Metres since the start line. Negative before the first crossing.
 var progress := 0.0
+## The best lap so far, which the ghost replays. Null until there is one.
+var best_run: Recording
 
 var _last_distance := 0.0
 var _grace_left := 0.0
+var _this_run := Recording.new()
 
 
 func _ready() -> void:
+	var saved := Recording.new()
+	if saved.load_from(_save_path()):
+		best_run = saved
+		best_lap = saved.lap_seconds
 	begin()
 
 
@@ -50,6 +60,7 @@ func restart() -> void:
 	has_started = false
 	progress = -run_up
 	_grace_left = 0.0
+	_this_run = Recording.new()
 	_last_distance = course.distance_along(boat.position)
 
 
@@ -59,9 +70,16 @@ func _physics_process(delta: float) -> void:
 		restart()
 		return
 	var crashes_before := crashes
+	var best_before := best_run
 	step(delta)
 	if crashes > crashes_before:
 		boat.get_node("Sounds").crash()
+	if best_run != best_before and not best_run.save_to(_save_path()):
+		push_warning("The best lap could not be saved.")
+
+
+func _save_path() -> String:
+	return save_folder.path_join(Recording.file_name())
 
 
 ## Pure race rules, so tests can run them without a scene.
@@ -85,8 +103,14 @@ func _count_laps(delta: float) -> void:
 	elif has_started and progress >= course.length * (laps_done + 1):
 		laps_done += 1
 		last_lap = lap_time
-		best_lap = last_lap if best_lap == 0.0 else minf(best_lap, last_lap)
+		if best_run == null or last_lap < best_lap:
+			best_lap = last_lap
+			_this_run.lap_seconds = last_lap
+			best_run = _this_run
+		_this_run = Recording.new()
 		lap_time = 0.0
+	if has_started:
+		_this_run.record(lap_time, boat)
 
 
 func _collide(delta: float) -> void:

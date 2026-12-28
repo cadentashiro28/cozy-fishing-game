@@ -44,12 +44,12 @@ func _process(delta: float) -> void:
 	_bar.value = kmh
 	_timer.text = clock(_race.lap_time)
 
-	var parts := PackedStringArray(["Lap %d" % (_race.laps_done + 1)])
+	var parts := PackedStringArray(["Lap %d" % (_race.laps_done + 1) if _race.has_started else "The clock starts at the banner"])
 	if _race.last_lap > 0.0:
 		parts.append("Last " + clock(_race.last_lap))
 	if _race.best_lap > 0.0:
 		parts.append("Best " + clock(_race.best_lap))
-	_laps.text = "   ".join(parts) if _race.has_started else "The clock starts at the banner"
+	_laps.text = "   ".join(parts)
 
 	if _race.crashes > _crashes_seen:
 		_show("Bump!")

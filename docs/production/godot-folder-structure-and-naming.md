@@ -25,6 +25,8 @@ game/
   race/     buoy_race.tscn                    experiment: a timed race on the same lake
             race_course.gd                    track path, ropes, and obstacle positions
             buoy_race.gd                      laps, times, crashes
+            lap_recording.gd                  writes down a lap and saves the best one
+            ghost_boat.gd                     see-through boat that replays the best lap
             race_course_shapes.gd             placeholder buoys, rocks, start gate
             race_hud.gd                       timer and speed
   ui/       prototype_help_and_debug.gd

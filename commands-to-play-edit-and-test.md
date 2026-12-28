@@ -21,6 +21,12 @@ Godot options go after the command, for example `row race --max-fps 30`. For the
 | F1 | Back / Select | Show live numbers |
 | Esc | | Quit |
 
+## Your best lap
+
+The violet ghost in the buoy race replays your best lap. It is saved in
+`~/.local/share/godot/app_userdata/Cozy Fishing Game/` as `buoy_race_best_lap_....dat`. Delete that file to start fresh.
+Each version of the track keeps its own best, so changing the course starts a new one.
+
 ## Inside the Godot editor
 
 - **F5** plays the calm lake. **F6** plays whichever scene is open, such as `race/buoy_race.tscn`.
