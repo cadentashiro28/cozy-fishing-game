@@ -11,7 +11,10 @@
 [node name="Interface" parent="." index="5"]
 help_text = "Roll both sticks to paddle, or one to turn. Squeeze the triggers in time for a boost.
 Bumpers: look around. Start: restart the race.
-Keyboard: W A S D paddle, Space boost, Q E look, R restart, Esc quit"
+Keyboard: hold A and D to swing the left and right paddles forward, let go to pull. Keep a steady rhythm.
+Boost: press Space as you let go, release it as the pull ends. Hold S to paddle backward.
+Q E look, R restart, F2 thumbsticks, Esc quit
+Tab or the top face button: switch between two sculling oars and one sweep paddle."
 help_at_bottom = true
 
 [node name="Race" type="Node" parent="." node_paths=PackedStringArray("boat")]

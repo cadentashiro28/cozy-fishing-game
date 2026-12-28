@@ -7,7 +7,7 @@ run_tests() {
 	local logs failed=0 name
 	logs="$(mktemp -d)"
 	declare -A jobs
-	for name in test_paddling_feel test_buoy_race; do
+	for name in test_paddling_feel test_keyboard_paddling test_buoy_race; do
 		timeout 120 "$play" --headless --script "res://tests/$name.gd" > "$logs/$name" 2>&1 &
 		jobs[$name]=$!
 	done

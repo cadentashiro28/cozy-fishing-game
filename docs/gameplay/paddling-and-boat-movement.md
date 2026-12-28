@@ -16,8 +16,19 @@
 
 ## In the prototype
 - Roll each stick forward, outward, then back to paddle ahead. Roll it the other way to back up.
-- There are two separate paddles, not one double-ended paddle, because the sticks can move independently.
+- There are two paddle styles. Tab or the top face button switches between them.
+  - **Sculling oars** (the default): two separate oars. Stroke both together.
+  - **Sweep paddle:** one shaft with a blade on each end. Same motions, but alternate the sides. Pulling both at once is weak.
+  - Both reach a similar top average speed: about 5.4 m/s sculling and 5.25 m/s with the sweep paddle.
+  - With the sweep paddle on keyboard, one tap of Space as you swap sides ends one boost and starts the next.
 - Boost: squeeze as the stick passes forward, release as it reaches the back.
-- Numbers live in `game/boat/paddling_tuning.tres`. Cruising is about 3 m/s, and perfect boosts about 5.4 m/s.
+- Keyboard: A is the left paddle and D is the right. Hold to swing the blade forward, let go to drop it in and pull. Use both together to go straight, or one to turn.
+  - The best rhythm is about 0.55 seconds held, then 0.55 let go. Space goes on the opposite beat: press it as you let go, release it as the pull ends.
+  - Pressing or letting go off the beat makes that side weaker, so the boat slows or veers.
+  - A key that comes slightly early makes the blade hurry to catch up. Much too early spoils the stroke.
+  - Hold S to stroke backward. No key paddles by itself.
+- A thumbstick overlay shows live stick positions and trigger timing as a practice aid. F2 hides it.
+- Numbers live in `game/boat/paddling_tuning.tres`. Cruising is about 3 m/s, and perfect boosts about 5.4 m/s, on controller and keyboard alike.
+- Paddling faster than 0.9 turns per second does not make boosts stronger. Flicking the stick quickly through the return weakens the next stroke. Otherwise the controller could outrun the keyboard.
 - First playtest on a Switch Pro Controller: the owner loved it and asked for longer rumble, which was added.
 - Still to test: thumb comfort after 15 minutes.

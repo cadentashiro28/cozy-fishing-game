@@ -13,15 +13,31 @@ extends Resource
 ## How far the stick must be pushed to count as paddling.
 @export var stick_dead_zone := 0.45
 
+@export_group("Sweep paddle")
+## Strength left when both ends pull at once. Lower values demand cleaner alternating.
+@export var sweep_overlap_strength := 0.3
+
 @export_group("Trigger boost")
 ## Extra stroke strength from a perfect squeeze. 0.7 means 70% more.
 @export var boost_strength := 0.7
 ## Speed added by releasing cleanly at the end of a stroke, in m/s.
 @export var release_kick := 0.18
+## Stick turns per second where boosts stop getting stronger. Matches the keyboard's pace, so neither input wins by spinning.
+@export var fastest_boost_pace := 0.9
 ## Timing error, in degrees of stick rotation, that still counts as perfect.
 @export var perfect_window_degrees := 20.0
 ## Timing error where the boost fades to nothing.
 @export var boost_window_degrees := 70.0
+
+@export_group("Keyboard")
+## Pace of a keyboard paddle. At 0.9, swing forward for about 0.55 seconds, then pull for 0.55.
+@export var keyboard_turns_per_second := 0.9
+## Strength left when the key is let go far too early. Keep above 0.55, or the stroke stops counting.
+@export var keyboard_weakest_stroke := 0.6
+## Degrees a key can be early before the stroke is spoiled. 45 degrees is about 0.14 seconds.
+@export var keyboard_forgiveness_degrees := 45.0
+## How much faster the blade moves to catch up with an early key.
+@export var keyboard_catch_up := 2.0
 
 @export_group("Rumble")
 ## How long each paddle stroke rumbles. A full stroke is about 0.55 seconds in the water.

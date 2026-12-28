@@ -10,6 +10,8 @@
 [ext_resource type="Script" uid="uid://rjm30avil5yi" path="res://player/controller_input.gd" id="8"]
 [ext_resource type="Script" uid="uid://b5m3xf8xi0rav" path="res://player/player_camera.gd" id="9"]
 [ext_resource type="Script" uid="uid://dgtalrp3vdlco" path="res://ui/prototype_help_and_debug.gd" id="10"]
+[ext_resource type="Script" path="res://boat/sweep_paddle_visuals.gd" id="11"]
+[ext_resource type="Script" path="res://ui/thumbstick_overlay.gd" id="12"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_look"]
 sky_top_color = Color(0.29, 0.6, 0.87, 1)
@@ -78,6 +80,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.42, -0.65)
 script = ExtResource("6")
 side = 1
 
+[node name="SweepPaddle" type="Node3D" parent="Boat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, -0.65)
+visible = false
+script = ExtResource("11")
+
 [node name="Sounds" type="Node3D" parent="Boat" unique_id=1740447672]
 script = ExtResource("7")
 
@@ -93,3 +100,8 @@ far = 500.0
 [node name="Interface" type="CanvasLayer" parent="." unique_id=1830421052 node_paths=PackedStringArray("boat")]
 script = ExtResource("10")
 boat = NodePath("../Boat")
+
+[node name="Thumbsticks" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("12")

@@ -1,7 +1,8 @@
 extends Node
 ## Reads the controller, with temporary keyboard controls as a fallback.
 
-const KEYBOARD_TURNS_PER_SECOND := 0.9
+const KeyboardPaddle := preload("res://player/keyboard_paddle.gd")
+const TUNING := preload("res://boat/paddling_tuning.tres")
 
 var left_stick := Vector2.ZERO
 var right_stick := Vector2.ZERO
@@ -10,13 +11,20 @@ var right_trigger := 0.0
 var look_left := false
 var look_right := false
 var reset_pressed := false
+var switch_paddle_pressed := false
+
+## Set by the boat. Changes how Space works, because alternating strokes boost one side at a time.
+var alternating := false
 
 ## Set by tests to play the game without a person. Called with (self, delta).
 var autopilot := Callable()
 
-var _left_angle := 0.0
-var _right_angle := 0.0
+var _left_key := KeyboardPaddle.new(-1.0, TUNING)
+var _right_key := KeyboardPaddle.new(1.0, TUNING)
 var _reset_was_down := false
+var _switch_was_down := false
+var _space_was_down := false
+var _boosting: KeyboardPaddle = null
 
 
 func read(delta: float) -> void:
@@ -31,6 +39,7 @@ func read(delta: float) -> void:
 	look_left = Input.is_physical_key_pressed(KEY_Q)
 	look_right = Input.is_physical_key_pressed(KEY_E)
 	var reset_down := Input.is_physical_key_pressed(KEY_R)
+	var switch_down := Input.is_physical_key_pressed(KEY_TAB)
 
 	var pads := Input.get_connected_joypads()
 	if not pads.is_empty():
@@ -42,32 +51,48 @@ func read(delta: float) -> void:
 		look_left = look_left or Input.is_joy_button_pressed(pad, JOY_BUTTON_LEFT_SHOULDER)
 		look_right = look_right or Input.is_joy_button_pressed(pad, JOY_BUTTON_RIGHT_SHOULDER)
 		reset_down = reset_down or Input.is_joy_button_pressed(pad, JOY_BUTTON_START)
+		switch_down = switch_down or Input.is_joy_button_pressed(pad, JOY_BUTTON_Y)
 
 	_add_keyboard(delta)
 	reset_pressed = reset_down and not _reset_was_down
 	_reset_was_down = reset_down
+	switch_paddle_pressed = switch_down and not _switch_was_down
+	_switch_was_down = switch_down
 
 
-## W paddles both sides, A and D paddle one side to turn, S backs up, Space squeezes both triggers.
+## A and D swing the left and right paddles forward, and letting go pulls. S reverses the strokes. Space boosts.
 func _add_keyboard(delta: float) -> void:
-	var ahead := Input.is_physical_key_pressed(KEY_W)
-	var back := Input.is_physical_key_pressed(KEY_S)
-	var turn_left := Input.is_physical_key_pressed(KEY_A)
-	var turn_right := Input.is_physical_key_pressed(KEY_D)
-	var direction := -1.0 if back else 1.0
-	var use_left := (ahead or back or turn_right) and not (turn_left and not turn_right)
-	var use_right := (ahead or back or turn_left) and not (turn_right and not turn_left)
-	var turned := direction * KEYBOARD_TURNS_PER_SECOND * TAU * delta
-	if use_left:
-		_left_angle = wrapf(_left_angle + turned, -PI, PI)
-		left_stick = Vector2(-sin(_left_angle), -cos(_left_angle))
+	var backward := Input.is_physical_key_pressed(KEY_S)
+	_left_key.step(delta, Input.is_physical_key_pressed(KEY_A), backward)
+	_right_key.step(delta, Input.is_physical_key_pressed(KEY_D), backward)
+	if _left_key.is_active:
+		left_stick = _left_key.stick
+	if _right_key.is_active:
+		right_stick = _right_key.stick
+	var space := Input.is_physical_key_pressed(KEY_SPACE)
+	if alternating:
+		_tap_boost(space and not _space_was_down)
+		left_trigger = maxf(left_trigger, 1.0 if _boosting == _left_key else 0.0)
+		right_trigger = maxf(right_trigger, 1.0 if _boosting == _right_key else 0.0)
 	else:
-		_left_angle = _right_angle if use_right else -0.6
-	if use_right:
-		_right_angle = wrapf(_right_angle + turned, -PI, PI)
-		right_stick = Vector2(sin(_right_angle), -cos(_right_angle))
-	else:
-		_right_angle = _left_angle if use_left else -0.6
-	if Input.is_physical_key_pressed(KEY_SPACE):
-		left_trigger = 1.0
-		right_trigger = 1.0
+		_boosting = null
+		if space:
+			left_trigger = 1.0
+			right_trigger = 1.0
+	_space_was_down = space
+
+
+## With alternating strokes, one pull ends as the other begins. So one tap does both jobs:
+## it releases the boost on the finishing side and squeezes it on the starting side.
+func _tap_boost(tapped: bool) -> void:
+	if _boosting != null:
+		var where := _boosting.from_entry()
+		if not _boosting.is_active or (where < -PI * 0.5 and where > -PI + deg_to_rad(TUNING.boost_window_degrees)):
+			_boosting = null  # Too late to release cleanly.
+	if not tapped:
+		return
+	var starting: KeyboardPaddle = null
+	for key: KeyboardPaddle in [_left_key, _right_key]:
+		if key.is_active and key != _boosting and (starting == null or absf(key.from_entry()) < absf(starting.from_entry())):
+			starting = key
+	_boosting = starting

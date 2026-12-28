@@ -16,25 +16,30 @@ func _ready() -> void:
 	_add_box(Vector3(1.9, 0.05, 0.05), Vector3(side * 0.5, 0, 0), wood)
 	_add_box(Vector3(0.5, 0.03, 0.2), Vector3(side * 1.55, 0, 0), blade_paint)
 
-	_splash = CPUParticles3D.new()
+	_splash = make_splash()
 	_splash.position = Vector3(side * 1.55, 0, 0)
-	_splash.emitting = false
-	_splash.one_shot = true
-	_splash.explosiveness = 0.9
-	_splash.amount = 14
-	_splash.lifetime = 0.6
-	_splash.direction = Vector3.UP
-	_splash.spread = 40.0
-	_splash.initial_velocity_min = 0.8
-	_splash.initial_velocity_max = 1.8
+	add_child(_splash)
+
+
+func make_splash() -> CPUParticles3D:
+	var splash := CPUParticles3D.new()
+	splash.emitting = false
+	splash.one_shot = true
+	splash.explosiveness = 0.9
+	splash.amount = 14
+	splash.lifetime = 0.6
+	splash.direction = Vector3.UP
+	splash.spread = 40.0
+	splash.initial_velocity_min = 0.8
+	splash.initial_velocity_max = 1.8
 	var drop := BoxMesh.new()
 	drop.size = Vector3.ONE * 0.04
 	var drop_look := StandardMaterial3D.new()
 	drop_look.albedo_color = Color("e8fbff")
 	drop_look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	drop.material = drop_look
-	_splash.mesh = drop
-	add_child(_splash)
+	splash.mesh = drop
+	return splash
 
 
 func _physics_process(delta: float) -> void:

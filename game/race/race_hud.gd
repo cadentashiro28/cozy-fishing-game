@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Lap timer at the top, speed at the bottom right.
+## Lap timer at the top, speed and its recent average at the bottom right.
 
 const FULL_BAR_KMH := 22.0
 
@@ -9,6 +9,7 @@ var _timer := Label.new()
 var _laps := Label.new()
 var _message := Label.new()
 var _speed := Label.new()
+var _average := Label.new()
 var _bar := ProgressBar.new()
 var _message_left := 0.0
 var _crashes_seen := 0
@@ -22,6 +23,7 @@ func _ready() -> void:
 	_place(_laps, 20, Control.PRESET_CENTER_TOP, Vector2(-300, 74), Vector2(600, 28), HORIZONTAL_ALIGNMENT_CENTER)
 	_place(_message, 34, Control.PRESET_CENTER_TOP, Vector2(-300, 112), Vector2(600, 48), HORIZONTAL_ALIGNMENT_CENTER)
 	_place(_speed, 40, Control.PRESET_BOTTOM_RIGHT, Vector2(-268, -100), Vector2(240, 52), HORIZONTAL_ALIGNMENT_RIGHT)
+	_place(_average, 22, Control.PRESET_BOTTOM_RIGHT, Vector2(-268, -134), Vector2(240, 32), HORIZONTAL_ALIGNMENT_RIGHT)
 	_bar.max_value = FULL_BAR_KMH
 	_bar.step = 0.0
 	_bar.show_percentage = false
@@ -42,6 +44,7 @@ func _process(delta: float) -> void:
 	var kmh := absf(boat.forward_speed()) * 3.6
 	_speed.text = "%.1f km/h" % kmh
 	_bar.value = kmh
+	_average.text = "avg %.1f km/h" % (boat.average_speed() * 3.6)
 	_timer.text = clock(_race.lap_time)
 
 	var parts := PackedStringArray(["Lap %d" % (_race.laps_done + 1) if _race.has_started else "The clock starts at the banner"])

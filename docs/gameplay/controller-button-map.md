@@ -10,6 +10,7 @@ All bindings are **[Proposed]** unless marked. Mechanics live in the linked file
 | RT | Optional boost, right stroke **[Agreed]** | - | Drag | - |
 | LB | Turn head left **[Agreed]** | - | - | - |
 | RB | Turn head right **[Agreed]** | - | - | - |
+| Top face button | Switch paddle style | - | - | - |
 
 Casting with one stick to wind up and the other to throw is **[Agreed]**. Which stick does which is not.
 

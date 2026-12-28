@@ -14,11 +14,14 @@ Godot options go after the command, for example `row race --max-fps 30`. For the
 
 | Key | Controller | Action |
 |---|---|---|
-| W A S D | Roll the sticks | Paddle |
-| Space | Triggers | Boost |
+| A / D | Roll the left / right stick | Left / right paddle: hold to swing forward, let go to pull |
+| S (hold) | Roll the sticks the other way | Paddle backward with A / D |
+| Space | Triggers | Boost: press as you let go of A / D, release as the pull ends. With the sweep paddle, tap it each time you swap sides |
+| Tab | Top face button | Switch between two sculling oars and one sweep paddle |
 | Q E | Bumpers | Look left or right |
 | R | Start | Back to the start |
-| F1 | Back / Select | Show live numbers |
+| F1 | Back / Select | Show live numbers, including your average speed |
+| F2 | | Show or hide the thumbsticks. The notches mark where to squeeze (top) and release (bottom). Holding a trigger draws an arc between the two. Red ends were timed perfectly, orange partly, yellow barely |
 | Esc | | Quit |
 
 ## Your best lap

@@ -2,6 +2,7 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://tests/test_paddling_feel.gd
 
 const Boat := preload("res://boat/boat_movement.gd")
+const Overlay := preload("res://ui/thumbstick_overlay.gd")
 const Ground := preload("res://world/lake_ground_shape.gd")
 
 var failures := 0
@@ -20,6 +21,20 @@ func _initialize() -> void:
 
 	var boosted := paddle({press = 0.0, release = PI}).speed as float
 	check("timed boost is clearly faster", boosted > cruise * 1.3, boosted)
+	var sweep := paddle({sweep = true, right_offset = PI})
+	check("the sweep paddle cruises like the oars", absf(sweep.speed - cruise) < 0.3, sweep.speed)
+	check("the sweep paddle goes roughly straight", absf(sweep.heading) < 0.35, sweep.heading)
+	var sweep_boosted := paddle({sweep = true, right_offset = PI, press = 0.0, release = PI}).speed as float
+	check("the sweep paddle averages about 5.3 m/s at best", absf(sweep_boosted - 5.3) < 0.15, sweep_boosted)
+	var together := paddle({sweep = true, press = 0.0, release = PI}).speed as float
+	check("the sweep paddle needs alternating strokes", together < sweep_boosted * 0.7 and together > 1.0, together)
+
+	for turns in [1.2, 1.5, 2.0]:
+		var rushed := paddle({turns = turns, press = 0.0, release = PI}).speed as float
+		check("boosting at %.1f turns per second is not faster" % turns, rushed < boosted + 0.05, rushed)
+	for quick_return in [1.2, 2.0, 4.0]:
+		var flicked := paddle({return_turns = quick_return, press = 0.0, release = PI}).speed as float
+		check("flicking the return at %.1f turns per second is not faster" % quick_return, flicked < boosted + 0.05, flicked)
 	var okay := paddle({press = 0.7, release = PI}).speed as float
 	check("rough timing helps less than perfect", okay > cruise and okay < boosted, okay)
 	for press in [-2.5, -1.5, 1.5, 2.5]:
@@ -36,6 +51,36 @@ func _initialize() -> void:
 	check("boat glides after paddling stops", glide > cruise * 0.35, glide / cruise)
 	check("no input means no movement", absf(paddle({left = false, right = false}).speed) < 0.001, 0.0)
 
+	var boat := Boat.new()
+	for i in 600:
+		boat.velocity = Vector3(0, 0, -2.0 if i < 480 else -4.0)
+		boat.step(1.0 / 60.0, Vector2.ZERO, Vector2.ZERO, 0.0, 0.0)
+		boat.position = Vector3.ZERO
+	check("average speed covers the last 4 seconds", absf(boat.average_speed() - 3.0) < 0.05, boat.average_speed())
+	boat.return_to_start()
+	check("a reset clears the average", boat.average_speed() == 0.0, boat.average_speed())
+	boat.free()
+
+	var arc := Overlay.BoostArc.new()
+	arc.step(0.1, stick(0.0, 1.0), false)
+	check("no red arc without a trigger", arc.strength == 0.0, arc.strength)
+	for i in 11:
+		arc.step(0.05, stick(0.3 + i * 0.2, 1.0), true)
+	check("the red arc starts where the trigger was squeezed", is_equal_approx(arc.start, stick(0.3, 1.0).angle()), arc.start)
+	check("the red arc follows the stick", is_equal_approx(arc.swept, 2.0), arc.swept)
+	arc.step(0.1, stick(2.3, 1.0), false)
+	arc.step(0.1, stick(2.8, 1.0), false)
+	check("the red arc stops at the release and fades", is_equal_approx(arc.swept, 2.0) and arc.strength < 1.0, arc.strength)
+	arc.step(0.05, stick(-1.0, 1.0), true)
+	check("a new squeeze starts a new arc", arc.swept == 0.0 and is_equal_approx(arc.start, stick(-1.0, 1.0).angle()), arc.swept)
+
+	check("perfect timing is red and useless timing is yellow", Overlay.timing_color(1.0).is_equal_approx(Overlay.RED) and Overlay.timing_color(0.0).is_equal_approx(Overlay.YELLOW), 0.0)
+	check("a 60% boost is orange", Overlay.timing_color(0.6).is_equal_approx(Overlay.ORANGE), 0.6)
+	var late := timing_after(0.8, PI)
+	check("a late squeeze is graded apart from a clean release", late.x > 0.3 and late.x < 0.8 and late.y > 0.9, late.x)
+	var early_out := timing_after(0.0, 2.3)
+	check("an early release is graded apart from a clean squeeze", early_out.x > 0.9 and early_out.y > 0.2 and early_out.y < 0.8, early_out.y)
+
 	for rate in [30, 120]:
 		var speed := paddle({hz = rate}).speed as float
 		check("feels the same at %d steps per second" % rate, absf(speed - cruise) < 0.2, speed)
@@ -50,6 +95,7 @@ func _initialize() -> void:
 
 func paddle(options: Dictionary) -> Dictionary:
 	var boat := Boat.new()
+	boat.alternating = options.get("sweep", false)
 	var seconds: float = options.get("seconds", 30.0)
 	var turns: float = options.get("turns", 0.9)
 	var delta := 1.0 / float(options.get("hz", 60))
@@ -61,7 +107,8 @@ func paddle(options: Dictionary) -> Dictionary:
 	var window := int(round(1.0 / absf(turns) / delta))
 	var steps := int(seconds / delta)
 	for i in steps:
-		angle = wrapf(angle + turns * TAU * delta, -PI, PI)
+		var pace: float = turns if angle > 0.0 else options.get("return_turns", turns)
+		angle = wrapf(angle + pace * TAU * delta, -PI, PI)
 		var right_angle: float = wrapf(angle + options.get("right_offset", 0.0), -PI, PI)
 		boat.step(delta,
 			stick(angle, -1.0) if options.get("left", true) else Vector2.ZERO,
@@ -80,6 +127,16 @@ func paddle(options: Dictionary) -> Dictionary:
 	var result := {speed = recent, heading = boat.heading, highest_ground = highest}
 	boat.free()
 	return result
+
+
+## Squeezes and releases once at these angles. Returns the timing grades for both.
+func timing_after(press: float, release: float) -> Vector2:
+	var stroke := Boat.PaddleStroke.new(1.0, preload("res://boat/paddling_tuning.tres"))
+	var angle := -1.5
+	while angle < 4.0:
+		stroke.step(1.0 / 60.0, stick(angle, 1.0), 1.0 if angle >= press and angle < release else 0.0)
+		angle += 0.9 * TAU / 60.0
+	return Vector2(stroke.squeeze_timing, stroke.release_timing)
 
 
 func stick(angle: float, side: float) -> Vector2:
