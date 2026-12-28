@@ -16,6 +16,7 @@ func _initialize() -> void:
 	if not extra.is_empty():
 		_folder = extra[0]
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0  # The game is capped at 60, which would hide the real speed.
 	var scene: Node = load("res://world/paddling_lake.tscn").instantiate()
 	root.add_child(scene)
 	_controls = scene.get_node("Boat/ControllerInput")

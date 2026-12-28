@@ -4,6 +4,9 @@ extends Node3D
 const Ground := preload("res://world/lake_ground_shape.gd")
 const HALF_SIZE := 168
 const CELL := 4
+const GRASS := Color("7fb069")
+const SAND := Color("f0d9a0")
+const LAKE_BED := Color("5fa8a0")
 
 
 func _ready() -> void:
@@ -13,17 +16,22 @@ func _ready() -> void:
 
 
 func _build_land() -> void:
+	# Neighbouring cells share corners, so work out each height only once.
+	var side := 2 * HALF_SIZE / CELL + 1
+	var points := PackedVector3Array()
+	for x in range(-HALF_SIZE, HALF_SIZE + 1, CELL):
+		for z in range(-HALF_SIZE, HALF_SIZE + 1, CELL):
+			points.append(_ground_point(x, z))
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_smooth_group(-1)
-	for x in range(-HALF_SIZE, HALF_SIZE, CELL):
-		for z in range(-HALF_SIZE, HALF_SIZE, CELL):
-			var a := _ground_point(x, z)
-			var b := _ground_point(x + CELL, z)
-			var c := _ground_point(x + CELL, z + CELL)
-			var d := _ground_point(x, z + CELL)
-			_triangle(tool, a, b, c)
-			_triangle(tool, a, c, d)
+	for x in side - 1:
+		for z in side - 1:
+			var corner := x * side + z
+			var a := points[corner]
+			var c := points[corner + side + 1]
+			_triangle(tool, a, points[corner + side], c)
+			_triangle(tool, a, c, points[corner + 1])
 	tool.generate_normals()
 	var land := MeshInstance3D.new()
 	land.mesh = tool.commit()
@@ -41,11 +49,11 @@ func _ground_point(x: float, z: float) -> Vector3:
 
 func _triangle(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 	var height := (a.y + b.y + c.y) / 3.0
-	var color := Color("7fb069")
+	var color := GRASS
 	if height < 0.75:
-		color = Color("f0d9a0")
+		color = SAND
 	if height < -1.2:
-		color = Color("5fa8a0")
+		color = LAKE_BED
 	color = color.lightened(0.06 * fposmod(sin(a.x * 12.9 + a.z * 78.2) * 43758.5, 1.0))
 	for point in [a, b, c]:
 		tool.set_color(color)
