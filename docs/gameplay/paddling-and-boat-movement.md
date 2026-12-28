@@ -13,3 +13,11 @@
 - Sloppy strokes are slower but always work.
 
 **Main risk:** sore thumbs. Test sessions of 15 minutes or more, not just one minute.
+
+## In the prototype
+- Roll each stick forward, outward, then back to paddle ahead. Roll it the other way to back up.
+- There are two separate paddles, not one double-ended paddle, because the sticks can move independently.
+- Boost: squeeze as the stick passes forward, release as it reaches the back.
+- Numbers live in `game/boat/paddling_tuning.tres`. Cruising is about 3 m/s, and perfect boosts about 5.4 m/s.
+- First playtest on a Switch Pro Controller: the owner loved it and asked for longer rumble, which was added.
+- Still to test: thumb comfort after 15 minutes.

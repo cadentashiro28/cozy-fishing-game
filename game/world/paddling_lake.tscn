@@ -1,0 +1,95 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://world/lake_scenery.gd" id="1"]
+[ext_resource type="Script" path="res://world/water/water_surface.gd" id="2"]
+[ext_resource type="Shader" path="res://world/water/water_surface.gdshader" id="3"]
+[ext_resource type="Script" path="res://boat/boat_movement.gd" id="4"]
+[ext_resource type="Script" path="res://boat/hull_placeholder_shape.gd" id="5"]
+[ext_resource type="Script" path="res://boat/paddle_visuals_and_splash.gd" id="6"]
+[ext_resource type="Script" path="res://boat/paddle_sounds_and_rumble.gd" id="7"]
+[ext_resource type="Script" path="res://player/controller_input.gd" id="8"]
+[ext_resource type="Script" path="res://player/player_camera.gd" id="9"]
+[ext_resource type="Script" path="res://ui/prototype_help_and_debug.gd" id="10"]
+[ext_resource type="Resource" path="res://boat/paddling_tuning.tres" id="11"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_look"]
+sky_top_color = Color(0.29, 0.6, 0.87, 1)
+sky_horizon_color = Color(0.8, 0.92, 0.96, 1)
+ground_bottom_color = Color(0.4, 0.7, 0.75, 1)
+ground_horizon_color = Color(0.8, 0.92, 0.96, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_look")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.8
+fog_enabled = true
+fog_light_color = Color(0.8, 0.92, 0.96, 1)
+fog_density = 0.0018
+
+[sub_resource type="PlaneMesh" id="water_mesh"]
+size = Vector2(336, 336)
+subdivide_width = 140
+subdivide_depth = 140
+
+[sub_resource type="ShaderMaterial" id="water_look"]
+shader = ExtResource("3")
+
+[node name="PaddlingLake" type="Node3D"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, 40, 0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 1.1
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("1")
+
+[node name="Water" type="MeshInstance3D" parent="."]
+mesh = SubResource("water_mesh")
+material_override = SubResource("water_look")
+script = ExtResource("2")
+
+[node name="Boat" type="Node3D" parent="."]
+position = Vector3(0, 0, 90)
+script = ExtResource("4")
+tuning = ExtResource("11")
+
+[node name="ControllerInput" type="Node" parent="Boat"]
+script = ExtResource("8")
+
+[node name="Hull" type="MeshInstance3D" parent="Boat"]
+script = ExtResource("5")
+
+[node name="LeftPaddle" type="Node3D" parent="Boat"]
+position = Vector3(-0.62, 0.42, -0.65)
+script = ExtResource("6")
+side = -1
+
+[node name="RightPaddle" type="Node3D" parent="Boat"]
+position = Vector3(0.62, 0.42, -0.65)
+script = ExtResource("6")
+side = 1
+
+[node name="Sounds" type="Node3D" parent="Boat"]
+script = ExtResource("7")
+
+[node name="Head" type="Node3D" parent="Boat"]
+position = Vector3(0, 1.15, 0.6)
+script = ExtResource("9")
+
+[node name="Camera" type="Camera3D" parent="Boat/Head"]
+fov = 70.0
+near = 0.05
+far = 500.0
+current = true
+
+[node name="Interface" type="CanvasLayer" parent="." node_paths=PackedStringArray("boat")]
+script = ExtResource("10")
+boat = NodePath("../Boat")

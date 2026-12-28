@@ -1,0 +1,42 @@
+extends Resource
+## Every number that affects how paddling feels. Edit paddling_tuning.tres, not this file.
+
+@export_group("Strokes")
+## Push from one blade at mid-stroke, in m/s².
+@export var stroke_power := 1.04
+## Stick turns per second where strokes reach full strength.
+@export var best_turns_per_second := 0.8
+## Above this, extra spinning only splashes.
+@export var too_fast_turns_per_second := 1.5
+## Strength left when spinning far too fast.
+@export var splashing_strength := 0.55
+## How far the stick must be pushed to count as paddling.
+@export var stick_dead_zone := 0.45
+
+@export_group("Trigger boost")
+## Extra stroke strength from a perfect squeeze. 0.7 means 70% more.
+@export var boost_strength := 0.7
+## Speed added by releasing cleanly at the end of a stroke, in m/s.
+@export var release_kick := 0.18
+## Timing error, in degrees of stick rotation, that still counts as perfect.
+@export var perfect_window_degrees := 20.0
+## Timing error where the boost fades to nothing.
+@export var boost_window_degrees := 70.0
+
+@export_group("Rumble")
+## How long each paddle stroke rumbles. A full stroke is about 0.55 seconds in the water.
+@export var stroke_rumble_seconds := 0.3
+@export var stroke_rumble_strength := 0.15
+## How long a well-timed boost rumbles.
+@export var boost_rumble_seconds := 0.45
+@export var boost_rumble_strength := 0.6
+
+@export_group("Boat")
+## Low values glide farther.
+@export var glide_drag := 0.16
+## Resistance that grows with speed and limits the top speed.
+@export var speed_drag := 0.02
+## How strongly the hull resists sliding sideways.
+@export var sideways_drag := 2.0
+@export var turn_power := 1.8
+@export var turn_drag := 1.2
