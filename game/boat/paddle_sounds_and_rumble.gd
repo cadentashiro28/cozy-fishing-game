@@ -6,6 +6,7 @@ const RATE := 22050
 var _stroke := AudioStreamPlayer.new()
 var _boost := AudioStreamPlayer.new()
 var _glide := AudioStreamPlayer.new()
+var _crash := AudioStreamPlayer.new()
 var _boost_rumble_left := 0.0  ## Stops the next stroke from cutting a boost rumble short.
 
 
@@ -13,11 +14,13 @@ func _ready() -> void:
 	_stroke.stream = _load_or_make("paddle_stroke", _make_splash)
 	_boost.stream = _load_or_make("paddle_boost", _make_boost)
 	_glide.stream = _load_or_make("hull_glide_loop", _make_glide)
+	_crash.stream = _load_or_make("hull_crash", _make_crash)
+	_crash.volume_db = -8.0
 	_stroke.max_polyphony = 4
 	_boost.max_polyphony = 4
 	_stroke.volume_db = -14.0
 	_glide.volume_db = -60.0
-	for player: AudioStreamPlayer in [_stroke, _boost, _glide]:
+	for player: AudioStreamPlayer in [_stroke, _boost, _glide, _crash]:
 		add_child(player)
 	_glide.finished.connect(_glide.play)
 	_glide.play()
@@ -37,10 +40,18 @@ func _physics_process(delta: float) -> void:
 			_boost.volume_db = lerpf(-24.0, -12.0, stroke.boost_quality)
 			_boost.pitch_scale = lerpf(0.9, 1.1, stroke.boost_quality)
 			_boost.play()
-			_rumble(0.2, feel.boost_rumble_strength * stroke.boost_quality, feel.boost_rumble_seconds)
+			_rumble(0.1, feel.boost_rumble_strength * stroke.boost_quality, feel.boost_rumble_seconds)
 			_boost_rumble_left = feel.boost_rumble_seconds
 	var speed: float = absf(boat.forward_speed())
 	_glide.volume_db = lerpf(-50.0, -20.0, clampf(speed / 4.0, 0.0, 1.0))
+
+
+## A thud for hitting something solid.
+func crash() -> void:
+	_crash.pitch_scale = randf_range(0.9, 1.1)
+	_crash.play()
+	_rumble(0.25, 0.4, 0.3)
+	_boost_rumble_left = 0.3
 
 
 func _rumble(weak: float, strong: float, seconds: float) -> void:
@@ -67,6 +78,11 @@ func _make_splash() -> AudioStreamWAV:
 func _make_boost() -> AudioStreamWAV:
 	return _render(0.5, func(t: float) -> float:
 		return (sin(TAU * 392.0 * t) + 0.5 * sin(TAU * 587.0 * t)) * minf(t / 0.01, 1.0) * exp(-t * 8.0) * 0.5)
+
+
+func _make_crash() -> AudioStreamWAV:
+	return _render(0.35, func(t: float) -> float:
+		return (sin(TAU * 85.0 * t) + 0.4 * sin(TAU * 190.0 * t)) * minf(t / 0.004, 1.0) * exp(-t * 14.0) * 0.7)
 
 
 func _make_glide() -> AudioStreamWAV:

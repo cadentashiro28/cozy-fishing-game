@@ -68,6 +68,13 @@ func forward_speed() -> float:
 	return velocity.dot(Vector3(-sin(heading), 0.0, -cos(heading)))
 
 
+## Moves the boat to a new starting place, which the reset button then returns to.
+func set_start(at: Vector3, facing: float) -> void:
+	_start_position = at
+	_start_heading = facing
+	return_to_start()
+
+
 func return_to_start() -> void:
 	velocity = Vector3.ZERO
 	turn_speed = 0.0

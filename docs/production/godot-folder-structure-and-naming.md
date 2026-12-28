@@ -22,8 +22,13 @@ game/
             lake_ground_shape.gd              where land and water are
             lake_scenery.gd                   placeholder land, trees, lighthouse
             water/                            wave math and water shader (must match)
+  race/     buoy_race.tscn                    experiment: a timed race on the same lake
+            race_course.gd                    track path, ropes, and obstacle positions
+            buoy_race.gd                      laps, times, crashes
+            race_course_shapes.gd             placeholder buoys, rocks, start gate
+            race_hud.gd                       timer and speed
   ui/       prototype_help_and_debug.gd
-  tests/    test_paddling_feel.gd, capture_screenshots.gd
+  tests/    test_paddling_feel.gd, test_buoy_race.gd, capture_screenshots.gd
 ```
 
 ## Planned [Proposed]
@@ -46,7 +51,7 @@ game/
 ## Replacing placeholder sounds
 
 Put a `.wav` or `.ogg` with one of these names in `game/audio/sfx/` and it is used automatically:
-`paddle_stroke`, `paddle_boost`, `hull_glide_loop`.
+`paddle_stroke`, `paddle_boost`, `hull_glide_loop`, `hull_crash`.
 
 ## Naming
 

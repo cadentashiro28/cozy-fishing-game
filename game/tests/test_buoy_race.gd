@@ -1,0 +1,137 @@
+extends SceneTree
+## Run: godot --headless --path game --script res://tests/test_buoy_race.gd
+
+const Boat := preload("res://boat/boat_movement.gd")
+const Race := preload("res://race/buoy_race.gd")
+const Course := preload("res://race/race_course.gd")
+const Ground := preload("res://world/lake_ground_shape.gd")
+const DELTA := 1.0 / 60.0
+
+var failures := 0
+var boat: Boat
+var race: Race
+var angles := [0.0, 0.0]
+
+
+func _initialize() -> void:
+	var course := Course.new()
+	print("Track length %.0f m" % course.length)
+
+	var shallowest := -99.0
+	for buoys: PackedVector3Array in [course.left_buoys, course.right_buoys]:
+		for at in buoys:
+			shallowest = maxf(shallowest, Ground.height_at(at.x, at.z))
+	check("the whole track is in deep water", shallowest < -0.5, shallowest)
+
+	var tightest := 999.0
+	for i in int(course.length):
+		var turn := course.direction_at(i - 2.0).angle_to(course.direction_at(i + 2.0))
+		tightest = minf(tightest, 4.0 / maxf(turn, 0.0001))
+	check("no corner is tighter than the track is wide", tightest > Course.HALF_WIDTH * 1.5, tightest)
+
+	var closest := 999.0
+	for i in course.left_buoys.size():
+		for j in course.right_buoys.size():
+			closest = minf(closest, course.left_buoys[i].distance_to(course.right_buoys[j]))
+	check("the ropes never pinch together", closest > Course.HALF_WIDTH * 1.8, closest)
+
+	# A careful paddler gets round without touching anything.
+	set_up()
+	var seconds := drive(400.0, 1)
+	check("a full lap can be finished", race.laps_done == 1, seconds)
+	check("careful paddling avoids every crash", race.crashes == 0, race.crashes)
+	check("lap time is recorded", race.best_lap > 30.0 and is_equal_approx(race.best_lap, race.last_lap), race.best_lap)
+	tear_down()
+
+	# Rowing straight ahead forever hits the ropes but never escapes.
+	var widest := 0.0
+	for start in 8:
+		set_up()
+		boat.position = course.point_at(course.length * start / 8.0)
+		boat.heading = course.heading_at(course.length * start / 8.0) + start
+		race.restart()
+		for i in 60 * 40:
+			row(1.0, 1.0)
+			race.step(DELTA)
+			var flat := Vector3(boat.position.x, 0, boat.position.z)
+			widest = maxf(widest, flat.distance_to(course.point_at(course.distance_along(flat))))
+		tear_down()
+	check("ropes keep the boat on the track", widest < Course.HALF_WIDTH, widest)
+
+	# Head-on into a rock.
+	set_up()
+	var rock := Course.ROCKS[0] as Array
+	boat.position = course.point_at(rock[0] * course.length - 6.0, rock[1])
+	var to_rock := course.point_at(rock[0] * course.length, rock[1]) - boat.position
+	boat.heading = atan2(-to_rock.x, -to_rock.z)
+	boat.velocity = to_rock.normalized() * 4.0
+	race.restart()
+	for i in 180:
+		row(0.0, 0.0)
+		race.step(DELTA)
+	check("a crash costs most of your speed", race.crashes == 1 and boat.velocity.length() < 1.2, boat.velocity.length())
+	tear_down()
+
+	# Rocking back and forth over the line must not count laps.
+	set_up()
+	for pass_number in 6:
+		boat.position = course.point_at(3.0 if pass_number % 2 == 0 else -3.0)
+		race.step(DELTA)
+	check("crossing the line backward earns no laps", race.laps_done == 0, race.laps_done)
+	tear_down()
+
+	print("ALL PASSED" if failures == 0 else "%d FAILED" % failures)
+	quit(1 if failures else 0)
+
+
+func set_up() -> void:
+	boat = Boat.new()
+	race = Race.new()
+	race.boat = boat
+	race.begin()
+	angles = [0.0, 0.0]
+
+
+func tear_down() -> void:
+	race.free()
+	boat.free()
+
+
+## Rolls each stick by an amount from 0 to 1, like a player would.
+func row(left: float, right: float) -> void:
+	var sticks := [Vector2.ZERO, Vector2.ZERO]
+	for i in 2:
+		var amount: float = [left, right][i]
+		if amount > 0.0:
+			angles[i] = wrapf(angles[i] + 0.9 * TAU * DELTA, -PI, PI)
+			sticks[i] = Vector2(sin(angles[i]) * (-1.0 if i == 0 else 1.0), -cos(angles[i])) * lerpf(0.5, 1.0, amount)
+	boat.step(DELTA, sticks[0], sticks[1], 0.0, 0.0)
+
+
+## Aims for a point ahead, on the open side of the next obstacle. Returns the seconds taken.
+func drive(limit: float, laps: int) -> float:
+	var time := 0.0
+	while time < limit and race.laps_done < laps:
+		var here := race.course.distance_along(boat.position)
+		var target := race.course.point_at(here + 6.0, open_side(here + 6.0))
+		var to_target := target - boat.position
+		var error := wrapf(atan2(-to_target.x, -to_target.z) - boat.heading - boat.turn_speed * 0.6, -PI, PI)
+		row(0.0 if error > 0.08 else 1.0, 0.0 if error < -0.08 else 1.0)
+		race.step(DELTA)
+		time += DELTA
+	return time
+
+
+func open_side(distance: float) -> float:
+	for list: Array in [Course.ROCKS, Course.LOGS, Course.REEDS]:
+		for thing: Array in list:
+			var apart := wrapf(distance - thing[0] * race.course.length, -race.course.length * 0.5, race.course.length * 0.5)
+			if absf(apart) < 7.0:
+				return 3.4 if thing[1] <= 0.0 else -3.4
+	return 0.0
+
+
+func check(what: String, passed: bool, value: float) -> void:
+	print("%s  %s (%.3f)" % ["ok  " if passed else "FAIL", what, value])
+	if not passed:
+		failures += 1

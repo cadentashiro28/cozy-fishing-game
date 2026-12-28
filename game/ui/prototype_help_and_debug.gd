@@ -8,6 +8,9 @@ Bumpers: look left or right. Both: look down. Start: return to the beach.
 Keyboard: W A S D paddle, Space boost, Q E look, R return, F1 numbers, Esc quit"""
 
 @export var boat: Node3D
+@export_multiline var help_text := HELP
+## Keeps the help clear of anything shown at the top of the screen.
+@export var help_at_bottom := false
 
 var _help := Label.new()
 var _numbers := Label.new()
@@ -22,8 +25,10 @@ func _ready() -> void:
 		label.add_theme_color_override("font_outline_color", Color(0.08, 0.2, 0.25))
 		label.add_theme_constant_override("outline_size", 6)
 		add_child(label)
-	_help.text = HELP
+	_help.text = help_text
 	_help.position = Vector2(28, 24)
+	if help_at_bottom:
+		_help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 28)
 	_numbers.position = Vector2(28, 210)
 	_numbers.visible = false
 
