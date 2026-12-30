@@ -4,6 +4,7 @@
 |---|---|
 | `row` | Open the menu |
 | `row lake` | Play the calm lake |
+| `row learn` | Learn to row: the first lesson. Add `2` for two players |
 | `row race` | Play the buoy race on the first track |
 | `row race squeeze` | Play the second track, Tight squeeze. Add `2` for two players |
 | `row fish` | Try the fishing prototype |

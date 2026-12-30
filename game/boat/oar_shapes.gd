@@ -26,6 +26,7 @@ const TIP_LENGTH := 0.11  ## The part painted in the second color.
 
 static var _oar: ArrayMesh
 static var _sweep: ArrayMesh
+static var _glow: ArrayMesh
 
 
 ## Lies along X with the blade at the far end. X = 0 is where it rests on the boat.
@@ -57,6 +58,17 @@ static func sweep(reach: float) -> ArrayMesh:
 			_add_blade(shapes, TOURING, Transform3D(Basis(toward, Vector3.DOWN.cross(toward), Vector3.DOWN), toward * neck), 0.02)
 		shapes.finish(Looks.tinted(Looks.plain(Color.WHITE)), _sweep)
 	return _sweep
+
+
+## A thin sleeve over the shaft and handle, for light to run along.
+static func pulse_sleeve(blade_middle: float) -> ArrayMesh:
+	if _glow == null:
+		var shapes := Shapes.new()
+		shapes.add_round([Vector2(-0.465, 0.0), Vector2(-0.46, 0.022), Vector2(-0.435, 0.029), Vector2(-0.34, 0.028), Vector2(-0.29, 0.026),
+			Vector2(-0.2, 0.031), Vector2(-0.12, 0.031), Vector2(-0.1, 0.036), Vector2(0.1, 0.036), Vector2(0.12, 0.031), Vector2(0.7, 0.031),
+			Vector2(blade_middle - 0.32, 0.024)], ROUNDNESS, Color.WHITE)
+		_glow = shapes.finish(null)
+	return _glow
 
 
 ## A handle that swells gently to fill the palm, with a rounded end.

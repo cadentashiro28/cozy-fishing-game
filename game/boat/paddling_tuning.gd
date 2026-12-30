@@ -51,6 +51,11 @@ extends Resource
 @export var boost_rumble_seconds := 0.45
 @export var boost_rumble_strength := 0.3
 
+## Builds through a boosted pull and stops at the moment to let go. 0 turns it off.
+@export var release_cue_rumble := 0.35
+## How loud the rising hum gets, in decibels. -80 turns it off.
+@export var release_cue_volume := -17.0
+
 @export_group("View")
 ## Degrees the view widens at full speed. 0 turns this off.
 @export var speed_view_widening := 8.0

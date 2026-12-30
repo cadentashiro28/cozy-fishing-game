@@ -15,11 +15,13 @@ func _initialize() -> void:
 	await scene_changed
 	await steps(3)
 	check("something is ready to press", root.gui_get_focus_owner() is Button)
-	for words: String in ["Paddle the lake", "Buoy race", "Fishing"]:
+	for words: String in ["Learn to row", "Paddle the lake", "Buoy race", "Fishing"]:
 		push(words)
 		await scene_changed
 		await steps(5)
 		var opened := current_scene.name
+		if words in ["Learn to row", "Buoy race"]:
+			check("%s starts the right track" % words, current_scene.get_node("Race").is_lesson() == (words == "Learn to row"))
 		press(KEY_ESCAPE)
 		await scene_changed
 		await steps(5)

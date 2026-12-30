@@ -2,6 +2,7 @@ extends SceneTree
 ## Plays the real scene, faster than life.
 ## Run: godot --headless --path game --script res://tests/test_fishing_scene.gd
 
+const PlayerDevices := preload("res://player/player_devices.gd")
 const Bot := preload("res://tests/fishing_bot.gd")
 const SCENE := "res://fishing/fishing_lake.tscn"
 const FASTER := 12
@@ -9,6 +10,12 @@ const CHECKS := 16  ## An error stops a function early, so make sure nothing was
 
 var failures := 0
 var checked := 0
+
+
+## Somebody may be playing with a real controller while the tests run.
+class NoControllers extends PlayerDevices:
+	func update(_connected: Array[int]) -> void:
+		super.update([])
 
 
 func _initialize() -> void:
@@ -58,8 +65,7 @@ func check_keyboard() -> void:
 	await open()
 	var fishing := current_scene.get_node("Boat/Fishing")
 	var boat := current_scene.get_node("Boat")
-	if Input.get_connected_joypads().is_empty():
-		print("      (no controller connected)")
+	boat.get_node("ControllerInput").devices = NoControllers.new()
 	await tap(KEY_K)
 	check("K takes out the rod", fishing.state == fishing.State.READY, fishing.state)
 	press(KEY_SPACE, true)

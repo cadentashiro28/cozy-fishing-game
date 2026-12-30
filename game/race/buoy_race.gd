@@ -43,7 +43,7 @@ var _this_run := Recording.new()
 
 func _ready() -> void:
 	var saved := Recording.new()
-	if saved.load_from(_save_path()):
+	if not is_lesson() and saved.load_from(_save_path()):
 		best_run = saved
 		best_lap = saved.lap_seconds
 	begin()
@@ -84,7 +84,7 @@ func _physics_process(delta: float) -> void:
 	step(delta)
 	if crashes > crashes_before:
 		boat.get_node("Sounds").crash()
-	if best_run != best_before and not best_run.save_to(_save_path()):
+	if best_run != best_before and not is_lesson() and not best_run.save_to(_save_path()):
 		push_warning("The best lap could not be saved.")
 
 
@@ -112,12 +112,24 @@ func step(delta: float) -> void:
 	_count_laps(delta)
 
 
+## Only a track that does not loop is ever finished. A lap race ends when the players say so.
+func is_finished() -> bool:
+	return not course.track.LOOPS and laps_done > 0
+
+
+func is_lesson() -> bool:
+	return "STEPS" in course.track
+
+
 func _count_laps(delta: float) -> void:
+	if is_finished():
+		return
 	if has_started:
 		lap_time += delta
 	var distance := course.distance_along(boat.position)
 	# Going backward subtracts, so crossing the line back and forth never counts as a lap.
-	progress += wrapf(distance - _last_distance, -course.length * 0.5, course.length * 0.5)
+	var moved := distance - _last_distance
+	progress += wrapf(moved, -course.length * 0.5, course.length * 0.5) if course.track.LOOPS else moved
 	_last_distance = distance
 	if not has_started and progress >= 0.0:
 		has_started = true

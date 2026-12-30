@@ -85,6 +85,8 @@ func _initialize() -> void:
 	var relaxed := timing_after(0.3, PI - 0.4)
 	check("the same error is graded harder on keyboard", strict.x < relaxed.x - 0.05 and strict.y < relaxed.y - 0.05, strict.x)
 
+	check_release_cue()
+
 	for rate in [30, 120]:
 		var speed := paddle({hz = rate}).speed as float
 		check("feels the same at %d steps per second" % rate, absf(speed - cruise) < 0.2, speed)
@@ -95,6 +97,32 @@ func _initialize() -> void:
 
 	print("ALL PASSED" if failures == 0 else "%d FAILED" % failures)
 	quit(1 if failures else 0)
+
+
+## Letting go when the cue is at its height must be a perfect release.
+func check_release_cue() -> void:
+	for keyboard: bool in [false, true]:
+		var words := "on keyboard" if keyboard else "on controller"
+		var stroke := Boat.PaddleStroke.new(1.0, preload("res://boat/paddling_tuning.tres"))
+		stroke.is_keyboard = keyboard
+		var angle := -1.5
+		var highest := 0.0
+		var fell := false
+		while angle < PI - 0.05:
+			stroke.step(1.0 / 60.0, stick(angle, 1.0), 1.0 if angle >= 0.0 else 0.0)
+			fell = fell or stroke.release_cue() < highest
+			highest = maxf(highest, stroke.release_cue())
+			angle += 0.9 * TAU / 60.0
+		check("the release cue builds without a dip " + words, highest > 0.93 and not fell, highest)
+		stroke.step(1.0 / 60.0, stick(angle, 1.0), 0.0)
+		check("letting go at its height is perfect " + words, stroke.is_perfect_boost, stroke.release_timing)
+		check("and it stops " + words, stroke.release_cue() == 0.0, stroke.release_cue())
+	var plain := Boat.PaddleStroke.new(1.0, preload("res://boat/paddling_tuning.tres"))
+	var most := 0.0
+	for i in 60:
+		plain.step(1.0 / 60.0, stick(i * 0.1, 1.0), 0.0)
+		most = maxf(most, plain.release_cue())
+	check("there is no cue without a boost", most == 0.0, most)
 
 
 func paddle(options: Dictionary) -> Dictionary:

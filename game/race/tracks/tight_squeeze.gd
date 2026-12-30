@@ -5,6 +5,7 @@ extends RefCounted
 ## Changing anything here starts a new best lap, because old times would not compare.
 
 const NAME := "Tight squeeze"
+const LOOPS := true
 const HALF_WIDTH := 5.5
 const BUOY_SPACING := 3.0  ## Close together, so the ropes curve smoothly round the hairpin.
 

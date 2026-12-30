@@ -4,6 +4,7 @@ extends Node
 const Messages := preload("res://online/online_messages.gd")
 
 const SECONDS_TO_CONNECT := 8.0
+const MOST_SECONDS_LEAVING := 3.0
 const CLOCK_SAMPLES := 20
 const QUICK_PINGS := 10  ## Sent close together at first, so the clock is right before any countdown.
 
@@ -25,6 +26,7 @@ var delay_ms := 0.0  ## There and back, at its recent best.
 var _peer := ENetMultiplayerPeer.new()
 var _name := ""
 var _is_open := false
+var _is_leaving := false
 var _waited := 0.0
 var _clock_offset := 0.0  ## The server's clock minus this computer's.
 var _samples: Array[Dictionary] = []  ## Recent answers: how long there and back took, and the clock offset.
@@ -48,10 +50,23 @@ func open(address: String, player_name: String) -> bool:
 	return true
 
 
+## Says goodbye, and stays in the background until the server has heard it. A goodbye sent only once
+## can get lost, and then the others would share their room with a ghost for 13 seconds.
 func close() -> void:
 	if current == self:
 		current = null
 	room = {}
+	if _is_leaving:
+		return
+	_is_leaving = true
+	_waited = 0.0
+	if _is_open and _peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		_peer.get_peer(MultiplayerPeer.TARGET_PEER_SERVER).peer_disconnect()
+	else:
+		_finish_leaving()
+
+
+func _finish_leaving() -> void:
 	_peer.close()
 	queue_free()
 
@@ -93,8 +108,14 @@ func send_move(boat: Node3D, progress: float) -> void:
 
 
 func _process(delta: float) -> void:
-	_listen()
 	_waited += delta
+	if _is_leaving:
+		if _peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+			_peer.poll()  # Repeats the goodbye until it is answered.
+		if _peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED or _waited > MOST_SECONDS_LEAVING:
+			_finish_leaving()
+		return
+	_listen()
 	if not _is_open:
 		if _waited > SECONDS_TO_CONNECT:
 			_give_up("Could not reach the race server.")
@@ -111,12 +132,12 @@ func _physics_process(_delta: float) -> void:
 
 
 func _listen() -> void:
-	if _peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
+	if _is_leaving or _peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
 		return
 	_peer.poll()
-	while _peer.get_available_packet_count() > 0:
+	while not _is_leaving and _peer.get_available_packet_count() > 0:
 		_receive(_peer.get_packet())
-	if _peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED and not is_queued_for_deletion():
+	if _peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED and not _is_leaving:
 		_give_up("The connection to the race server was lost." if _is_open else "Could not reach the race server.")
 
 
@@ -170,7 +191,7 @@ func _set_clock(sent: float, server: float) -> void:
 
 
 func _send(bytes: PackedByteArray, fast := false) -> void:
-	if not _is_open or _peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+	if not _is_open or _is_leaving or _peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
 	_peer.set_target_peer(MultiplayerPeer.TARGET_PEER_SERVER)
 	_peer.transfer_channel = Messages.CHANNEL_FAST if fast else Messages.CHANNEL_SURE

@@ -54,6 +54,12 @@ func depth() -> float:
 	return sin(phase) if in_water else 0.0
 
 
+## Counts up through a boosted pull, from 0 as the blade goes in to 1 at the moment to let go. Then it drops to 0.
+## The blade is out of sight behind the player by then, so everything that announces the release reads this.
+func release_cue() -> float:
+	return phase / PI if in_water and trigger_down and _armed > 0.0 else 0.0
+
+
 ## Hindrance is how much the other blade is in the way, from 0 to 1. Separate oars never are.
 func step(delta: float, stick: Vector2, trigger: float, hindrance := 0.0) -> void:
 	push = 0.0

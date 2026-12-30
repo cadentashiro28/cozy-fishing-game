@@ -3,6 +3,7 @@ extends RefCounted
 ## Changing anything here starts a new best lap, because old times would not compare.
 
 const NAME := "First loop"
+const LOOPS := true
 const HALF_WIDTH := 6.5
 const BUOY_SPACING := 6.0
 const WIDTHS := []  ## The same width all the way round.

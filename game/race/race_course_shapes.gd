@@ -34,7 +34,11 @@ func _ready() -> void:
 	for log: Array in course.track.LOGS:
 		_build_log(course.log_ends(log))
 	_build_reeds(course)
-	_build_gate(course)
+	if course.track.LOOPS:
+		_build_gate(course, 0.0, "START", "FINISH")
+	else:
+		_build_gate(course, 0.0, "START", "START")
+		_build_gate(course, course.length, "FINISH", "FINISH")
 
 
 ## A plump float with a neck on top for the rope.
@@ -52,7 +56,7 @@ func _build_buoys(course: Course) -> void:
 
 	var spots: Array[Transform3D] = []
 	var tints := PackedColorArray()
-	for buoys: PackedVector3Array in [course.left_buoys, course.right_buoys]:
+	for buoys in course.ropes:
 		for i in buoys.size():
 			spots.append(Transform3D(Basis(), buoys[i] + Vector3(0, 0.12, 0)))
 			tints.append(CORAL if i % 2 == 0 else CREAM)
@@ -64,7 +68,7 @@ func _build_ropes(course: Course) -> void:
 	const AROUND := 6
 	const THICK := 0.045
 	var shapes := Shapes.new()
-	for buoys: PackedVector3Array in [course.left_buoys, course.right_buoys]:
+	for buoys in course.ropes:
 		var rows: Array[PackedVector3Array] = []
 		for i in buoys.size() * PIECES + 1:
 			var a := buoys[(i / PIECES) % buoys.size()]
@@ -194,11 +198,11 @@ func _build_reeds(course: Course) -> void:
 
 
 ## Two posts and a banner across the track that the boat paddles under.
-func _build_gate(course: Course) -> void:
+func _build_gate(course: Course, at: float, front: String, back: String) -> void:
 	var gate := Node3D.new()
-	gate.transform = Transform3D(Basis.looking_at(course.direction_at(0.0)), course.point_at(0.0))
+	gate.transform = Transform3D(Basis.looking_at(course.direction_at(at)), course.point_at(at))
 	add_child(gate)
-	var half := course.half_width_at(0.0) + 0.4
+	var half := course.half_width_at(at) + 0.4
 	# One mesh for all the boxes, with a surface for the paint and one for the wood.
 	var painted := Shapes.new()
 	var wooden := Shapes.new()
@@ -228,7 +232,7 @@ func _build_gate(course: Course) -> void:
 
 	for facing: float in [0.0, PI]:
 		var words := Label3D.new()
-		words.text = "START" if facing == 0.0 else "FINISH"
+		words.text = front if facing == 0.0 else back
 		words.font_size = 160
 		words.outline_size = 0
 		words.pixel_size = 0.0085

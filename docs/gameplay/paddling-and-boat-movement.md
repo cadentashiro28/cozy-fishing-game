@@ -25,6 +25,13 @@
   - Perfect is within 12 degrees on controller (about 0.037 seconds) and 8 on keyboard (about 0.025). The boost fades to nothing by 55 and 42 degrees.
   - The keyboard is stricter because it needs only timing, while the sticks also need steering through the circle.
   - A perfect squeeze and release throws foam up at the bow.
+- Release cue: the squeeze has a splash to time against, but by the release the blade is behind you and out of view.
+  So a boosted pull builds up, and everything stops at the moment to let go: a faint light runs from the blade to your hands, turning from yellow to white, and peaks there, a hum climbs,
+  the controller rumbles harder, and the marker below the thumbstick reddens. The sweep paddle has all but the light.
+  The light is subtle on purpose: it helps someone looking for it, without telling everyone what to do.
+  It changes no timing. `release_cue_rumble` and `release_cue_volume` in the tuning file adjust it.
+- With a perfect squeeze, releasing 20 degrees off costs 2 to 3% of top speed. Far too early is worse than far too late:
+  70 degrees early gives 4.0 m/s, and 70 late gives 4.5, against 5.4 for perfect.
 - Keyboard: A is the left paddle and D is the right. Hold to swing the blade forward, let go to drop it in and pull. Use both together to go straight, or one to turn.
   - The best rhythm is about 0.55 seconds held, then 0.55 let go. Space goes on the opposite beat: press it as you let go, release it as the pull ends.
   - Pressing or letting go off the beat makes that side weaker, so the boat slows or veers.

@@ -51,6 +51,8 @@ play_scene() {
 case "${1:-menu}" in
 	menu) exec "$play" "${@:2}" ;;
 	lake) play_scene res://world/paddling_lake.tscn "${@:2}" ;;
+	learn) if [ "${2:-}" = 2 ]; then exec "$play" "${@:3}" res://race/buoy_race.tscn -- two-players lesson; fi
+		exec "$play" "${@:2}" res://race/buoy_race.tscn -- lesson ;;
 	race) play_race "${@:2}" ;;
 	fish) play_scene res://fishing/fishing_lake.tscn "${@:2}" ;;
 	server) exec "$play" --headless -- server "${@:2}" ;;
@@ -61,6 +63,7 @@ case "${1:-menu}" in
 	help|-h|--help)
 		echo "row         open the menu"
 		echo "row lake    play the calm lake"
+		echo "row learn   learn to row"
 		echo "row race    play the buoy race"
 		echo "row race squeeze  play the second track, Tight squeeze"
 		echo "row fish    try the fishing prototype"

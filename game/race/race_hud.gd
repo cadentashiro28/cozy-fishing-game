@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Lap timer at the top, speed and its recent average at the bottom right.
 
+const Lesson := preload("res://race/lesson_display.gd")
 const FULL_BAR_KMH := 22.0
 
 @export var boat: Node3D
@@ -27,6 +28,13 @@ func _ready() -> void:
 	_place(_message, 34, Control.PRESET_CENTER_TOP, Vector2(-300, 112), Vector2(600, 48), HORIZONTAL_ALIGNMENT_CENTER)
 	_place(_speed, 40, Control.PRESET_BOTTOM_RIGHT, Vector2(-268, -100), Vector2(240, 52), HORIZONTAL_ALIGNMENT_RIGHT)
 	_place(_average, 22, Control.PRESET_BOTTOM_RIGHT, Vector2(-268, -134), Vector2(240, 32), HORIZONTAL_ALIGNMENT_RIGHT)
+	if race.is_lesson():
+		var lesson := Lesson.new()
+		lesson.race = race
+		lesson.boat = boat
+		add_child(lesson)
+		for label: Label in [_timer, _laps, _message]:
+			label.visible = false  # A clock would only rush them.
 	_bar.max_value = FULL_BAR_KMH
 	_bar.step = 0.0
 	_bar.show_percentage = false

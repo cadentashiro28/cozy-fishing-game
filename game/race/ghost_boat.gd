@@ -41,7 +41,7 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	var best: RefCounted = _race.best_run
 	var was_visible := visible
-	visible = best != null and _race.has_started and _race.lap_time <= best.lap_seconds
+	visible = best != null and not _race.is_lesson() and _race.has_started and _race.lap_time <= best.lap_seconds
 	if not visible:
 		return
 	var now: Dictionary = best.at(_race.lap_time)

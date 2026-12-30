@@ -45,6 +45,8 @@ game/
   race/     buoy_race.tscn                    a timed race on the same lake, with its own plain look
             race_course.gd                    turns a track into its path, ropes, and obstacles
             tracks/                           one file of numbers for each track
+            lessons/                          the same for lessons, plus their prompts
+            lesson_display.gd                 shows the prompts, with moving sticks or keys
             buoy_race.gd                      laps, times, crashes
             lap_recording.gd                  writes down a lap and saves the best one
             ghost_boat.gd                     see-through boat that replays the best lap

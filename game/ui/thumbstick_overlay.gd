@@ -83,16 +83,16 @@ func _physics_process(delta: float) -> void:
 func _draw() -> void:
 	var boat: Node3D = get_parent().boat
 	var controls: Node = boat.get_node("ControllerInput")
-	_draw_stick(size + LEFT_CENTER, controls.left_stick, _left_arc)
-	_draw_stick(size + RIGHT_CENTER, controls.right_stick, _right_arc)
+	_draw_stick(size + LEFT_CENTER, controls.left_stick, _left_arc, boat.left.release_cue())
+	_draw_stick(size + RIGHT_CENTER, controls.right_stick, _right_arc, boat.right.release_cue())
 
 
-func _draw_stick(center: Vector2, stick: Vector2, arc: BoostArc) -> void:
+func _draw_stick(center: Vector2, stick: Vector2, arc: BoostArc, cue: float) -> void:
 	draw_circle(center, RADIUS, Color(DARK, 0.35))
 	draw_arc(center, RADIUS, 0.0, TAU, 64, Color(LIGHT, 0.45), 3.0, true)
 	if not get_parent().boat.get_node("ControllerInput").hands_busy:
 		_draw_notch(center, -PI * 0.5)
-		_draw_notch(center, PI * 0.5)
+		_draw_notch(center, PI * 0.5, cue * cue)
 	if arc.strength > 0.0:
 		_draw_boost(center, arc)
 	var dot := center + stick.limit_length(1.0) * (RADIUS - DOT)
@@ -114,14 +114,14 @@ func _draw_boost(center: Vector2, arc: BoostArc) -> void:
 		draw_polyline_colors(points, colors, 8.0, true)
 
 
-## A small triangle outside the ring, pointing in at it.
-func _draw_notch(center: Vector2, angle: float) -> void:
+## A small triangle outside the ring, pointing in at it. It grows and reddens as its moment comes.
+func _draw_notch(center: Vector2, angle: float, soon := 0.0) -> void:
 	var out := Vector2.from_angle(angle)
-	var across := out.orthogonal() * NOTCH * 0.6
+	var across := out.orthogonal() * NOTCH * (0.6 + 0.6 * soon)
 	var tip := center + out * (RADIUS + 5.0)
-	var base := tip + out * NOTCH
+	var base := tip + out * NOTCH * (1.0 + 0.8 * soon)
 	var corners := PackedVector2Array([tip, base + across, base - across])
-	draw_colored_polygon(corners, LIGHT)
+	draw_colored_polygon(corners, LIGHT.lerp(RED, soon))
 	corners.append(tip)
 	draw_polyline(corners, DARK, 1.5, true)
 

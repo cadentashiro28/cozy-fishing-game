@@ -14,15 +14,24 @@ var angles := [0.0, 0.0]
 
 
 func _initialize() -> void:
-	for which in Course.TRACKS.size():
-		check_track(Course.new(which))
-	check("the first loop still uses its old best lap file", Race.Recording.file_name(Course.new(0).layout()) == "buoy_race_best_lap_9597a505.dat", 0.0)
+	for track in Course.TRACKS + ([Course.LEARN_TO_ROW] as Array[GDScript]):
+		check_track(Course.new(track))
+	check("the first loop still uses its old best lap file", Race.Recording.file_name(Course.new(Course.TRACKS[0]).layout()) == "buoy_race_best_lap_9597a505.dat", 0.0)
 	Course.chosen = 1
 	set_up()
 	var squeeze_seconds := drive(400.0, 1)
 	check("a careful paddler gets round Tight squeeze", race.laps_done == 1, squeeze_seconds)
 	tear_down()
 	Course.chosen = 0
+	Course.lesson = Course.LEARN_TO_ROW
+	set_up()
+	var lesson_seconds := drive(200.0, 1)
+	check("a careful paddler finishes the lesson", race.is_finished() and race.crashes == 0, lesson_seconds)
+	drive(5.0, 2)
+	check("and stays finished", race.laps_done == 1 and race.is_finished(), race.laps_done)
+	tear_down()
+	check_prompts()
+	Course.lesson = null
 	check_racing()
 
 
@@ -64,11 +73,34 @@ func check_track(course: Course) -> void:
 	for i in course.solid_a.size():
 		if course.solid_radius[i] <= Course.ROPE_RADIUS:
 			continue
-		for back in range(0, 25):
+		for back in range(0, 25 if course.track.LOOPS else 18):  # Lessons are never raced online.
 			for share: float in [-0.6, 0.0, 0.6]:
 				var spot := course.point_at(-back, share * course.half_width_at(0.0))
 				room = minf(room, spot.distance_to(Geometry3D.get_closest_point_to_segment(spot, course.solid_a[i], course.solid_b[i])) - course.solid_radius[i])
 	check("nothing solid is where boats line up", room > 0.7, room)
+
+
+## Each turning prompt must come where the track really bends that way.
+func check_prompts() -> void:
+	var course := Course.new(Course.LEARN_TO_ROW)
+	for step: Array in course.track.STEPS:
+		if step[1] in ["left", "right"]:
+			var bend := course.direction_at(step[0] + 16.0).signed_angle_to(course.direction_at(step[0]), Vector3.UP)
+			check("at %d m, rowing on the %s suits the bend" % [step[0], step[1]], bend * (1.0 if step[1] == "left" else -1.0) > 0.15, bend)
+	var display := preload("res://race/lesson_display.gd").new()
+	set_up()
+	display.race = race
+	display.boat = boat
+	race.progress = 40.0
+	check("the lesson follows the boat", display._step_now()[0] == "left", 40.0)
+	boat.left.is_paddling = true
+	for i in 60 * 8:
+		display._notice_stuck(DELTA)
+	check("a stuck paddler is told to back up", display._step_now() == course.track.STUCK, 8.0)
+	race.laps_done = 1
+	check("finishing says well done", display._step_now() == course.track.DONE, 1.0)
+	tear_down()
+	display.free()
 
 
 func check_racing() -> void:

@@ -124,8 +124,9 @@ func _box(color: Color) -> StyleBoxFlat:
 
 func _build_pages() -> void:
 	var main := _add_page("main", "Cozy Fishing Game")
+	_add_button(main, "Learn to row", _play_race.bind(Course.LEARN_TO_ROW))
 	_add_button(main, "Paddle the lake", _play.bind(LAKE))
-	_add_button(main, "Buoy race", _play.bind(RACE))
+	_add_button(main, "Buoy race", _play_race.bind(null))
 	_add_track_button(main)
 	_add_button(main, "Fishing", _play.bind(FISHING))
 	_players.pressed.connect(func() -> void:
@@ -242,6 +243,11 @@ func _describe_players() -> void:
 	_players.text = "Players here: 2, split screen" if TwoPlayers.two_players else "Players here: 1"
 
 
+func _play_race(lesson: GDScript) -> void:
+	Course.lesson = lesson
+	_play(RACE)
+
+
 func _play(scene: String) -> void:
 	get_tree().change_scene_to_file(scene)
 
@@ -305,6 +311,7 @@ func _on_failed(why: String) -> void:
 func _on_room_changed() -> void:
 	if Connection.current.room.is_racing:
 		TwoPlayers.two_players = false
+		Course.lesson = null
 		Course.chosen = Connection.current.room.track
 		get_tree().change_scene_to_file.call_deferred(RACE)
 		return

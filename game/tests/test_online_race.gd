@@ -131,8 +131,15 @@ func check_race() -> void:
 	await until(func() -> bool: return a.room.round == 2 and boat.is_held)
 	check("racing again lines everyone up", a.room.is_racing and a.room.round == 2 and a.room.track == 1 and boat.is_held and race.laps_done == 0)
 
+	# The first goodbye is always lost here, so it has to be said again.
+	network.loss = 1.0
 	a.close()
+	await seconds(0.15)
+	network.loss = 0.03
+	var left_at := Time.get_ticks_msec()
 	await until(func() -> bool: return b.room.racers.size() == 1)
+	var ghost_seconds := (Time.get_ticks_msec() - left_at) / 1000.0
+	check("a lost goodbye leaves no ghost racer (%.1f s)" % ghost_seconds, ghost_seconds < 3.0)
 	check("when the host leaves, someone else hosts", b.is_host() and b.room.racers.size() == 1)
 	b.close()
 	await until(func() -> bool: return server.rooms.is_empty())
