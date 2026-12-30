@@ -90,8 +90,9 @@ func _draw() -> void:
 func _draw_stick(center: Vector2, stick: Vector2, arc: BoostArc) -> void:
 	draw_circle(center, RADIUS, Color(DARK, 0.35))
 	draw_arc(center, RADIUS, 0.0, TAU, 64, Color(LIGHT, 0.45), 3.0, true)
-	_draw_notch(center, -PI * 0.5)
-	_draw_notch(center, PI * 0.5)
+	if not get_parent().boat.get_node("ControllerInput").hands_busy:
+		_draw_notch(center, -PI * 0.5)
+		_draw_notch(center, PI * 0.5)
 	if arc.strength > 0.0:
 		_draw_boost(center, arc)
 	var dot := center + stick.limit_length(1.0) * (RADIUS - DOT)

@@ -1,0 +1,74 @@
+# Builds the game for Linux, Windows, and Mac, and puts the files on the GitHub Releases page.
+# Starts when a version tag such as v0.2.0 arrives. "row publish" makes and sends that tag.
+name: Build and release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  GODOT: "4.8"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Remember Godot between releases
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT }}
+
+      - name: Get Godot and its export files
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot "$RUNNER_TEMP/get" ~/.local/share/godot/export_templates
+          cd "$RUNNER_TEMP/get"
+          from="https://github.com/godotengine/godot/releases/download/$GODOT-stable"
+          program="Godot_v$GODOT-stable_linux.x86_64"
+          files="Godot_v$GODOT-stable_export_templates.tpz"
+          curl -fsSLO "$from/$program.zip"
+          curl -fsSLO "$from/$files"
+          curl -fsSLO "$from/SHA512-SUMS.txt"
+          grep -E " ($program.zip|$files)\$" SHA512-SUMS.txt > wanted.txt
+          test "$(wc -l < wanted.txt)" = 2
+          sha512sum --check wanted.txt
+          unzip -q "$program.zip"
+          mv "$program" ~/godot/godot
+          unzip -q "$files" 'templates/linux_release.x86_64' 'templates/windows_release_x86_64*' 'templates/macos.zip' 'templates/version.txt'
+          mv templates ~/.local/share/godot/export_templates/"$GODOT.stable"
+
+      - name: Build
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          sed -i "s/^config\/version=.*/config\/version=\"$version\"/" game/project.godot
+          mkdir -p build/linux build/windows out
+          ~/godot/godot --headless --path game --import
+          ~/godot/godot --headless --path game --export-release Linux "$PWD/build/linux/CozyFishingGame.x86_64"
+          ~/godot/godot --headless --path game --export-release Windows "$PWD/build/windows/CozyFishingGame.exe"
+          ~/godot/godot --headless --path game --export-release macOS "$PWD/out/CozyFishingGame-mac.zip"
+          chmod +x build/linux/CozyFishingGame.x86_64
+          (cd build/linux && zip -q ../../out/CozyFishingGame-linux.zip *)
+          (cd build/windows && zip -q ../../out/CozyFishingGame-windows.zip *)
+          ls -l out
+          test "$(ls out | wc -l)" = 3
+
+      - name: Check that the built game can be a race server
+        run: |
+          timeout 10 build/linux/CozyFishingGame.x86_64 --headless -- server > server.log 2>&1 || true
+          cat server.log
+          grep -q "Race server ready" server.log
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

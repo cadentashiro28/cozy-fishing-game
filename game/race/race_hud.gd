@@ -15,10 +15,13 @@ var _message_left := 0.0
 var _crashes_seen := 0
 var _laps_seen := 0
 
-@onready var _race: Node = get_parent()
+## Set when this display is moved away from its race, for a split screen.
+var race: Node
 
 
 func _ready() -> void:
+	if race == null:
+		race = get_parent()
 	_place(_timer, 44, Control.PRESET_CENTER_TOP, Vector2(-200, 16), Vector2(400, 56), HORIZONTAL_ALIGNMENT_CENTER)
 	_place(_laps, 20, Control.PRESET_CENTER_TOP, Vector2(-300, 74), Vector2(600, 28), HORIZONTAL_ALIGNMENT_CENTER)
 	_place(_message, 34, Control.PRESET_CENTER_TOP, Vector2(-300, 112), Vector2(600, 48), HORIZONTAL_ALIGNMENT_CENTER)
@@ -45,21 +48,21 @@ func _process(delta: float) -> void:
 	_speed.text = "%.1f km/h" % kmh
 	_bar.value = kmh
 	_average.text = "avg %.1f km/h" % (boat.average_speed() * 3.6)
-	_timer.text = clock(_race.lap_time)
+	_timer.text = clock(race.lap_time)
 
-	var parts := PackedStringArray(["Lap %d" % (_race.laps_done + 1) if _race.has_started else "The clock starts at the banner"])
-	if _race.last_lap > 0.0:
-		parts.append("Last " + clock(_race.last_lap))
-	if _race.best_lap > 0.0:
-		parts.append("Best " + clock(_race.best_lap))
+	var parts := PackedStringArray(["Lap %d" % (race.laps_done + 1) if race.has_started else "The clock starts at the banner"])
+	if race.last_lap > 0.0:
+		parts.append("Last " + clock(race.last_lap))
+	if race.best_lap > 0.0:
+		parts.append("Best " + clock(race.best_lap))
 	_laps.text = "   ".join(parts)
 
-	if _race.crashes > _crashes_seen:
+	if race.crashes > _crashes_seen:
 		_show("Bump!")
-	if _race.laps_done > _laps_seen:
-		_show("New best lap!" if _race.last_lap <= _race.best_lap else "Lap finished")
-	_crashes_seen = _race.crashes
-	_laps_seen = _race.laps_done
+	if race.laps_done > _laps_seen:
+		_show("New best lap!" if race.last_lap <= race.best_lap else "Lap finished")
+	_crashes_seen = race.crashes
+	_laps_seen = race.laps_done
 	_message_left -= delta
 	_message.modulate.a = clampf(_message_left, 0.0, 1.0)
 

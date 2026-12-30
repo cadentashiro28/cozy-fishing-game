@@ -1,9 +1,9 @@
 # Cozy Fishing Game (untitled)
 
 A relaxing 3D controller game about paddling, fishing, and befriending one tabby cat.
-**Status: paddling prototype playable. Fishing, the cat, and everything else are still design only.**
+**Status: paddling and a first fishing prototype are playable. The cat and everything else are still design only.**
 
-Play: `./row` (needs Godot 4.8). Try the buoy race experiment: `./row race`. [All commands](commands-to-play-edit-and-test.md). Change how paddling feels: `game/boat/paddling_tuning.tres`.
+Play: `./row` opens the menu (needs Godot 4.8). Race friends online from there. Straight to one part: `./row lake`, `./row race`, `./row fish`. [All commands](commands-to-play-edit-and-test.md). Change how paddling feels: `game/boat/paddling_tuning.tres`.
 
 New here? Read [the one-pager](docs/game-design-one-pager.md), then open only the file your task needs.
 
@@ -14,6 +14,8 @@ NOTES-what-to-do-next.md                        start here to pick up where we l
 commands-to-play-edit-and-test.md               how to run everything
 row                                             the short command itself
 game/                                           the Godot project, grouped by feature
+server/                                          sends out releases and sets up the race server
+.github/workflows/build-and-release.yml          how GitHub builds a release
 docs/
   game-design-one-pager.md                      the whole game on one page
   cozy-rules-never-break.md                     limits every feature must respect
@@ -37,6 +39,7 @@ docs/
     decisions-made-and-why.md
     open-questions-not-decided.md
     build-order-and-prototype-goals.md
+    online-racing-hosting-and-latency.md        the race server, releases, and future crews
     godot-folder-structure-and-naming.md        where future code goes
 ```
 

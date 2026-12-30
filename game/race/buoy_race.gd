@@ -3,10 +3,7 @@ extends Node
 
 const Course := preload("res://race/race_course.gd")
 const Recording := preload("res://race/lap_recording.gd")
-
-## The hull as circles: metres in front of the boat's middle, radius.
-const HULL: Array[Vector2] = [Vector2(1.6, 0.35), Vector2(0.6, 0.6), Vector2(-0.5, 0.62), Vector2(-1.2, 0.55)]
-const HULL_REACH := 2.0
+const Bumping := preload("res://boat/boat_bumping.gd")
 
 @export var boat: Node3D
 ## Speed left after a crash. 0.3 means losing 70%.
@@ -21,6 +18,11 @@ const HULL_REACH := 2.0
 @export var run_up := 16.0
 ## Where the best lap is kept between sessions.
 @export var save_folder := "user://"
+
+## The other player's race, when two share the screen. They restart together and share the best lap.
+var other: Node = null
+## Metres right of the middle of the track where the boat waits.
+var start_right := 0.0
 
 var course := Course.new()
 var lap_time := 0.0
@@ -48,7 +50,13 @@ func _ready() -> void:
 
 
 func begin() -> void:
-	boat.set_start(course.point_at(-run_up), course.heading_at(-run_up))
+	var start := course.point_at(-run_up, start_right)
+	var facing := course.heading_at(-run_up)
+	if start_right != 0.0:
+		# The track bends here, so face each boat at its own half of the start line.
+		var to_line := course.point_at(0.0, start_right) - start
+		facing = atan2(-to_line.x, -to_line.z)
+	boat.set_start(start, facing)
 	restart()
 
 
@@ -60,13 +68,15 @@ func restart() -> void:
 	has_started = false
 	progress = -run_up
 	_grace_left = 0.0
+	_share_best_lap()
 	_this_run = Recording.new()
 	_last_distance = course.distance_along(boat.position)
 
 
 ## Runs after the boat has moved, because this node is below it in the scene.
 func _physics_process(delta: float) -> void:
-	if boat.get_node("ControllerInput").reset_pressed:
+	if _wants_restart(boat) or (other != null and _wants_restart(other.boat)):
+		boat.return_to_start()
 		restart()
 		return
 	var crashes_before := crashes
@@ -76,6 +86,17 @@ func _physics_process(delta: float) -> void:
 		boat.get_node("Sounds").crash()
 	if best_run != best_before and not best_run.save_to(_save_path()):
 		push_warning("The best lap could not be saved.")
+
+
+func _wants_restart(which: Node3D) -> bool:
+	return which.can_restart and which.get_node("ControllerInput").reset_pressed
+
+
+## Only between laps, so a ghost never jumps in the middle of one.
+func _share_best_lap() -> void:
+	if other != null and other.best_run != null and (best_run == null or other.best_lap < best_lap):
+		best_run = other.best_run
+		best_lap = other.best_lap
 
 
 func _save_path() -> String:
@@ -103,6 +124,7 @@ func _count_laps(delta: float) -> void:
 	elif has_started and progress >= course.length * (laps_done + 1):
 		laps_done += 1
 		last_lap = lap_time
+		_share_best_lap()
 		if best_run == null or last_lap < best_lap:
 			best_lap = last_lap
 			_this_run.lap_seconds = last_lap
@@ -120,11 +142,11 @@ func _collide(delta: float) -> void:
 		var a := course.solid_a[i]
 		var b := course.solid_b[i]
 		var radius := course.solid_radius[i]
-		var reach := a.distance_to(b) * 0.5 + radius + HULL_REACH
+		var reach := a.distance_to(b) * 0.5 + radius + Bumping.HULL_REACH
 		var middle := (a + b) * 0.5
 		if absf(middle.x - boat.position.x) > reach or absf(middle.z - boat.position.z) > reach:
 			continue
-		for circle in HULL:
+		for circle in Bumping.HULL:
 			var arm := Vector3(-sin(boat.heading), 0, -cos(boat.heading)) * circle.x
 			var spot := Vector3(boat.position.x, 0, boat.position.z) + arm
 			var away := spot - Geometry3D.get_closest_point_to_segment(spot, a, b)

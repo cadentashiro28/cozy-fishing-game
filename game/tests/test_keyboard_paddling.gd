@@ -40,7 +40,16 @@ func _initialize() -> void:
 	var boosted := paddle({boost_at = BEAT * 0.5}).speed as float
 	check("Space timed to letting go is clearly faster", boosted > good.speed * 1.3, boosted)
 	var brisk := paddle({period = 1.0, hold = 0.5, boost_at = 0.5}).speed as float
-	check("a slightly quick beat still boosts well", brisk > boosted * 0.9 and brisk < boosted * 1.06, brisk)
+	check("a slightly quick beat still earns part of the boost", brisk > good.speed * 1.25 and brisk < boosted * 1.06, brisk)
+	# The blade waits at each end, but Space must still match the key, not just the waiting blade.
+	var slow_beat := {period = 1.4, hold = 0.7, boost_at = 0.7}
+	var on_time := paddle(slow_beat)
+	check("Space matched to letting go is perfect", on_time.perfect > 0, on_time.perfect)
+	slow_beat.boost_at = 0.6
+	check("Space while the blade waits in front is not perfect", paddle(slow_beat).perfect == 0, paddle(slow_beat).perfect)
+	slow_beat.boost_at = 0.7
+	slow_beat.boost_for = BEAT * 0.5 + 0.1
+	check("letting go of Space after the pull has ended is not perfect", paddle(slow_beat).perfect == 0, paddle(slow_beat).perfect)
 	var missed := paddle({boost_at = 0.85}).speed as float
 	check("mistimed Space never slows you", missed >= good.speed - 0.01, missed)
 
@@ -68,6 +77,7 @@ func paddle(options: Dictionary) -> Dictionary:
 	var steps := int(seconds / DELTA)
 	var window := int(round(period * 4.0 / DELTA)) if period < 10.0 else 60
 	var recent := 0.0
+	var perfect := 0
 	if options.has("also_hold"):
 		press(options.also_hold, true)
 	for i in steps:
@@ -77,17 +87,20 @@ func paddle(options: Dictionary) -> Dictionary:
 			var key_time := fposmod(i * DELTA - options.get("right_delay", 0.0), period) if key == KEY_D else time
 			press(key, key_time < key_hold)
 		if options.has("boost_at"):
-			press(KEY_SPACE, fposmod(time - options.boost_at, period) < BEAT * 0.5)
+			press(KEY_SPACE, fposmod(time - options.boost_at, period) < options.get("boost_for", BEAT * 0.5))
 		if options.has("tap_every"):
 			press(KEY_SPACE, fposmod(i * DELTA - options.get("tap_delay", 0.0), options.tap_every) < 0.12)
 		controls.read(DELTA)
+		controls.describe_to(boat.left, boat.right)
 		boat.step(DELTA, controls.left_stick, controls.right_stick, controls.left_trigger, controls.right_trigger)
+		if boat.left.is_perfect_boost:
+			perfect += 1
 		boat.position = Vector3.ZERO  # Open water, so the shore cannot affect speed.
 		if i >= steps - window:
 			recent += boat.forward_speed() / window
 	for key: Key in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE]:
 		press(key, false)
-	var result := {speed = recent, heading = boat.heading}
+	var result := {speed = recent, heading = boat.heading, perfect = perfect}
 	controls.free()
 	boat.free()
 	return result

@@ -5,8 +5,11 @@ extends RefCounted
 ## +90 degrees is outward, 180 is pulled back (blade leaves the water).
 ## Rolling the other way paddles backward.
 
+const KeyboardPaddle := preload("res://player/keyboard_paddle.gd")
+
 const TRIGGER_ON := 0.5
 const TRIGGER_OFF := 0.35
+const MOSTLY_CLEAN := 0.6  ## A perfect boost also needs the sweep paddle's other blade out of the way.
 
 var side: float  ## -1 is left, +1 is right.
 var tuning: Resource
@@ -19,13 +22,20 @@ var trigger_down := false
 var squeeze_timing := 0.0  ## How well the latest squeeze was timed. 1 is perfect, 0 earns no boost.
 var release_timing := 0.0  ## The same for the latest release.
 
+# Set before each step while this paddle is worked by a key.
+var is_keyboard := false
+var resting := 0.0  ## Radians a waiting blade would have turned this step. Waiting is not free time.
+
 # Results of the latest step.
 var push := 0.0
 var kick := 0.0
 var entered_water := false
 var boost_quality := 0.0  ## Above 0 only on the step a boosted stroke is completed.
+var is_perfect_boost := false  ## True on that step if the squeeze and the release were both perfect.
 
 var _armed := 0.0
+var _squeeze_error := 0.0  ## Radians. Grows while the blade waits to go in.
+var _late := 0.0  ## Radians the blade has waited since the end of its pull.
 var _pull_time := 0.0  ## Recent seconds with the blade on the pulling side.
 var _return_time := 0.0  ## Recent seconds with it anywhere else.
 var _was_pulling := false
@@ -50,6 +60,7 @@ func step(delta: float, stick: Vector2, trigger: float, hindrance := 0.0) -> voi
 	kick = 0.0
 	entered_water = false
 	boost_quality = 0.0
+	is_perfect_boost = false
 	_since_kick += delta
 
 	var was_down := trigger_down
@@ -64,6 +75,7 @@ func step(delta: float, stick: Vector2, trigger: float, hindrance := 0.0) -> voi
 		in_water = false
 		turns_per_second = 0.0
 		_armed = 0.0
+		_late = 0.0
 		_track_return(delta, false)
 		return
 
@@ -112,11 +124,13 @@ func _step_boost(was_down: bool) -> void:
 	if turns_per_second <= 0.1:
 		_armed = 0.0
 		return
+	_count_waiting()
 	if trigger_down and not was_down:
-		squeeze_timing = _timing_quality(phase)
+		_squeeze_error = absf(phase)
+		squeeze_timing = _timing_quality(_squeeze_error)
 		_armed = squeeze_timing
 	elif was_down and not trigger_down:
-		release_timing = _timing_quality(wrapf(phase - PI, -PI, PI))
+		release_timing = _timing_quality(absf(wrapf(phase - _pull_end(), -PI, PI)) + _late)
 	if _armed <= 0.0:
 		return
 	if trigger_down:
@@ -126,14 +140,34 @@ func _step_boost(was_down: bool) -> void:
 			_armed = 0.0  # Held far past the end of the stroke.
 	else:
 		boost_quality = _armed * release_timing * _cleanest
+		is_perfect_boost = _armed >= 1.0 and release_timing >= 1.0 and _cleanest > MOSTLY_CLEAN
 		# Quicker strokes release more often, so each kick shrinks to keep the total the same.
 		kick = boost_quality * tuning.release_kick * minf(_since_kick * tuning.fastest_boost_pace, 1.0)
 		_since_kick = 0.0
 		_armed = 0.0
 
 
+## A key's blade comes to rest just past the end, so that is where its pull is over.
+func _pull_end() -> float:
+	return PI + (KeyboardPaddle.WAIT_ANGLE if is_keyboard else 0.0)
+
+
+## A key's blade waits at each end of the stroke, so its angle alone would hide a badly timed Space.
+func _count_waiting() -> void:
+	if entered_water:
+		_late = 0.0
+	if absf(phase) > PI * 0.5:
+		_late += resting
+	elif _armed > 0.0 and trigger_down and resting > 0.0:
+		_squeeze_error += resting
+		squeeze_timing = _timing_quality(_squeeze_error)
+		_armed = squeeze_timing
+
+
 func _timing_quality(error_radians: float) -> float:
 	var error := absf(rad_to_deg(error_radians))
+	if is_keyboard:
+		return 1.0 - smoothstep(tuning.keyboard_perfect_window_degrees, tuning.keyboard_boost_window_degrees, error)
 	return 1.0 - smoothstep(tuning.perfect_window_degrees, tuning.boost_window_degrees, error)
 
 

@@ -11,7 +11,8 @@ config_version=5
 [application]
 
 config/name="Cozy Fishing Game"
-run/main_scene="res://world/paddling_lake.tscn"
+config/version="0.1.0"
+run/main_scene="res://ui/main_menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 run/max_fps=60
 
@@ -22,6 +23,10 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[online]
+
+server_address=""
+
 [physics]
 
 common/physics_interpolation=true
@@ -30,4 +35,5 @@ common/physics_interpolation=true
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=1

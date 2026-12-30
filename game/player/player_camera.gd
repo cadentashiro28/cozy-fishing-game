@@ -8,6 +8,11 @@ extends Node3D
 @export var look_down_degrees := 48.0
 @export var resting_pitch_degrees := -9.0
 
+## A place to keep in view, such as a hooked fish. Null looks along the boat.
+var watching: Variant = null
+## While true, the bumpers do something else and leave the head alone.
+var bumpers_busy := false
+
 var _yaw := 0.0
 var _pitch := 0.0
 var _speed_widening := 0.0
@@ -20,18 +25,26 @@ var _shown_pulse := 0.0
 
 func _physics_process(delta: float) -> void:
 	var controls: Node = get_parent().get_node("ControllerInput")
-	var both: bool = controls.look_left and controls.look_right
+	var look_left: bool = controls.look_left and not bumpers_busy
+	var look_right: bool = controls.look_right and not bumpers_busy
+	var both := look_left and look_right
 	var target_yaw := 0.0
 	var target_pitch := deg_to_rad(resting_pitch_degrees)
 	if both:
 		# Keep facing whichever side was already being looked at.
 		target_yaw = signf(_yaw) * deg_to_rad(50.0) if absf(_yaw) > 0.1 else 0.0
 		target_pitch = deg_to_rad(-look_down_degrees)
-	elif controls.look_left:
+	elif look_left:
 		target_yaw = deg_to_rad(max_turn_degrees)
-	elif controls.look_right:
+	elif look_right:
 		target_yaw = -deg_to_rad(max_turn_degrees)
-	var time := turn_time if controls.look_left or controls.look_right else return_time
+	elif watching != null:
+		var boat_now: Node3D = get_parent()
+		var away: Vector3 = watching - boat_now.position
+		target_yaw = clampf(wrapf(atan2(-away.x, -away.z) - boat_now.rotation.y, -PI, PI), -deg_to_rad(max_turn_degrees), deg_to_rad(max_turn_degrees))
+		if watching.y > 1.0:  # Something in the air, so look up at it.
+			target_pitch = clampf(atan2(watching.y - 1.15, Vector2(away.x, away.z).length()) * 0.6, target_pitch, 0.45)
+	var time := turn_time if look_left or look_right else return_time
 	var ease := 1.0 - exp(-delta / time)
 	_yaw = lerpf(_yaw, target_yaw, ease)
 	_pitch = lerpf(_pitch, target_pitch, ease)
@@ -39,6 +52,16 @@ func _physics_process(delta: float) -> void:
 	var boat: Node3D = get_parent()
 	rotation = Vector3(_pitch - boat.rotation.x * 0.6, _yaw, -boat.rotation.z * 0.7)
 	_widen_view(boat, delta)
+
+
+## Widens the view for a moment.
+func pulse(degrees: float) -> void:
+	_pulse = maxf(_pulse, degrees)
+
+
+## Which way the player is looking, measured like the boat's heading.
+func looking_toward() -> float:
+	return get_parent().rotation.y + _yaw
 
 
 func _widen_view(boat: Node3D, delta: float) -> void:

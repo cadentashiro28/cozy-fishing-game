@@ -18,6 +18,10 @@ var alternating := false
 var velocity := Vector3.ZERO
 var heading := 0.0
 var turn_speed := 0.0
+## Waiting for a start signal. The paddles move but the boat stays put.
+var is_held := false
+## Off in online races, where nobody can start over alone.
+var can_restart := true
 
 var _start_position := Vector3.ZERO
 var _recent_speeds := PackedFloat32Array()
@@ -41,11 +45,21 @@ func _physics_process(delta: float) -> void:
 	var controls: Node = $ControllerInput
 	controls.alternating = alternating
 	controls.read(delta)
-	step(delta, controls.left_stick, controls.right_stick, controls.left_trigger, controls.right_trigger)
+	controls.describe_to(left, right)
+	if controls.hands_busy:
+		# A stick held straight out dips its oar without rowing.
+		step(delta, Vector2.LEFT if controls.left_oar_dug else Vector2.ZERO, Vector2.RIGHT if controls.right_oar_dug else Vector2.ZERO, 0.0, 0.0)
+	else:
+		step(delta, controls.left_stick, controls.right_stick, controls.left_trigger, controls.right_trigger)
+	if is_held:
+		velocity = Vector3.ZERO
+		turn_speed = 0.0
+		position = _start_position
+		heading = _start_heading
 	_float_on_waves(delta)
-	if controls.switch_paddle_pressed:
+	if controls.switch_paddle_pressed and not controls.hands_busy:
 		alternating = not alternating
-	if controls.reset_pressed:
+	if controls.reset_pressed and can_restart:
 		return_to_start()
 
 

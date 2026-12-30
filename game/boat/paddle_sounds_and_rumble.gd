@@ -55,9 +55,9 @@ func crash() -> void:
 
 
 func _rumble(weak: float, strong: float, seconds: float) -> void:
-	var pads := Input.get_connected_joypads()
-	if not pads.is_empty():
-		Input.start_joy_vibration(pads[0], weak, strong, seconds)
+	var pad: int = get_parent().get_node("ControllerInput").pad()
+	if pad >= 0:
+		Input.start_joy_vibration(pad, weak, strong, seconds)
 
 
 func _load_or_make(file: String, make: Callable) -> AudioStream:
@@ -70,24 +70,24 @@ func _load_or_make(file: String, make: Callable) -> AudioStream:
 
 func _make_splash() -> AudioStreamWAV:
 	var smooth := [0.0]
-	return _render(0.4, func(t: float) -> float:
+	return render(0.4, func(t: float) -> float:
 		smooth[0] = lerpf(smooth[0], randf_range(-1.0, 1.0), 0.25)
 		return smooth[0] * minf(t / 0.03, 1.0) * exp(-t * 9.0) * 1.6)
 
 
 func _make_boost() -> AudioStreamWAV:
-	return _render(0.5, func(t: float) -> float:
+	return render(0.5, func(t: float) -> float:
 		return (sin(TAU * 392.0 * t) + 0.5 * sin(TAU * 587.0 * t)) * minf(t / 0.01, 1.0) * exp(-t * 8.0) * 0.5)
 
 
 func _make_crash() -> AudioStreamWAV:
-	return _render(0.35, func(t: float) -> float:
+	return render(0.35, func(t: float) -> float:
 		return (sin(TAU * 85.0 * t) + 0.4 * sin(TAU * 190.0 * t)) * minf(t / 0.004, 1.0) * exp(-t * 14.0) * 0.7)
 
 
 func _make_glide() -> AudioStreamWAV:
 	var smooth := [0.0]
-	var sound := _render(3.0, func(t: float) -> float:
+	var sound := render(3.0, func(t: float) -> float:
 		smooth[0] = lerpf(smooth[0], randf_range(-1.0, 1.0), 0.06)
 		return smooth[0] * minf(minf(t, 3.0 - t) / 0.3, 1.0) * 2.5)
 	sound.loop_mode = AudioStreamWAV.LOOP_FORWARD
@@ -95,7 +95,7 @@ func _make_glide() -> AudioStreamWAV:
 	return sound
 
 
-func _render(seconds: float, sample_at: Callable) -> AudioStreamWAV:
+func render(seconds: float, sample_at: Callable) -> AudioStreamWAV:
 	var count := int(seconds * RATE)
 	var bytes := PackedByteArray()
 	bytes.resize(count * 2)

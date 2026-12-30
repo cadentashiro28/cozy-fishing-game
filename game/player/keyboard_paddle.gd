@@ -13,6 +13,7 @@ const WAIT_ANGLE := 0.05  ## The blade waits just out of the water at either end
 const SECONDS_UNTIL_IDLE := 0.5
 
 var stick := Vector2.ZERO
+var resting := 0.0  ## Radians the blade would have turned this step, had it not been waiting at either end.
 var is_active := false  ## False when the key has been left alone, so a controller can take over.
 
 var _side: float  ## -1 is left, +1 is right.
@@ -44,6 +45,7 @@ func step(delta: float, down: bool, backward: bool) -> void:
 	_was_down = down
 
 	var is_behind := _travel < 0.0 if not down else _travel > 0.0 and _travel < PI
+	var before := _travel
 	_travel += _tuning.keyboard_turns_per_second * (_tuning.keyboard_catch_up if is_behind else 1.0) * TAU * delta
 	if not down:
 		_travel = minf(_travel, PI + WAIT_ANGLE)
@@ -52,8 +54,9 @@ func step(delta: float, down: bool, backward: bool) -> void:
 	elif _travel < PI * 0.5:
 		_travel = minf(_travel, -WAIT_ANGLE)
 
-	var resting := not down and _travel == PI + WAIT_ANGLE
-	_waited = _waited + delta if resting else 0.0
+	resting = _tuning.keyboard_turns_per_second * TAU * delta if _travel == before else 0.0
+	var is_idle := not down and _travel == PI + WAIT_ANGLE
+	_waited = _waited + delta if is_idle else 0.0
 	is_active = down or (is_active and _waited < SECONDS_UNTIL_IDLE)
 
 	if lifted or not is_active:
@@ -78,7 +81,7 @@ func _start_pull() -> bool:
 	if _travel >= 0.0:
 		return false
 	var early := rad_to_deg(-_travel - WAIT_ANGLE)
-	_reach *= lerpf(1.0, _tuning.keyboard_weakest_stroke, clampf(inverse_lerp(_tuning.perfect_window_degrees, _tuning.boost_window_degrees, early), 0.0, 1.0))
+	_reach *= lerpf(1.0, _tuning.keyboard_weakest_stroke, clampf(inverse_lerp(_tuning.keyboard_perfect_window_degrees, _tuning.keyboard_boost_window_degrees, early), 0.0, 1.0))
 	if early <= _tuning.keyboard_forgiveness_degrees:
 		return false
 	_travel = -_travel

@@ -1,0 +1,21 @@
+[Unit]
+Description=Cozy Fishing Game race server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/cozy-race-server/CozyFishingGame.x86_64 --headless -- server
+Restart=always
+RestartSec=2
+# Runs as a throwaway user that can only write to its own folder.
+DynamicUser=yes
+StateDirectory=cozy-race-server
+Environment=HOME=/var/lib/cozy-race-server XDG_DATA_HOME=/var/lib/cozy-race-server
+ProtectHome=yes
+PrivateDevices=yes
+MemoryMax=400M
+# Ahead of other programs, so messages never wait.
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target

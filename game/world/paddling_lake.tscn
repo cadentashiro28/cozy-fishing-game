@@ -12,6 +12,8 @@
 [ext_resource type="Script" uid="uid://dgtalrp3vdlco" path="res://ui/prototype_help_and_debug.gd" id="10"]
 [ext_resource type="Script" path="res://boat/sweep_paddle_visuals.gd" id="11"]
 [ext_resource type="Script" path="res://ui/thumbstick_overlay.gd" id="12"]
+[ext_resource type="Script" path="res://world/one_or_two_players.gd" id="13"]
+[ext_resource type="Script" path="res://boat/bow_spray.gd" id="14"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_look"]
 sky_top_color = Color(0.29, 0.6, 0.87, 1)
@@ -44,6 +46,7 @@ subdivide_width = 140
 subdivide_depth = 140
 
 [node name="PaddlingLake" type="Node3D" unique_id=2145986565]
+script = ExtResource("13")
 
 [node name="Environment" type="WorldEnvironment" parent="." unique_id=1868153590]
 environment = SubResource("environment")
@@ -87,6 +90,10 @@ script = ExtResource("11")
 
 [node name="Sounds" type="Node3D" parent="Boat" unique_id=1740447672]
 script = ExtResource("7")
+
+[node name="BowSpray" type="Node3D" parent="Boat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -1.75)
+script = ExtResource("14")
 
 [node name="Head" type="Node3D" parent="Boat" unique_id=139140263]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.6)

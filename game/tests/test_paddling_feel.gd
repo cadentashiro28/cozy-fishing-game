@@ -76,10 +76,14 @@ func _initialize() -> void:
 
 	check("perfect timing is red and useless timing is yellow", Overlay.timing_color(1.0).is_equal_approx(Overlay.RED) and Overlay.timing_color(0.0).is_equal_approx(Overlay.YELLOW), 0.0)
 	check("a 60% boost is orange", Overlay.timing_color(0.6).is_equal_approx(Overlay.ORANGE), 0.6)
-	var late := timing_after(0.8, PI)
+	var late := timing_after(0.5, PI)
 	check("a late squeeze is graded apart from a clean release", late.x > 0.3 and late.x < 0.8 and late.y > 0.9, late.x)
-	var early_out := timing_after(0.0, 2.3)
+	var early_out := timing_after(0.0, 2.6)
 	check("an early release is graded apart from a clean squeeze", early_out.x > 0.9 and early_out.y > 0.2 and early_out.y < 0.8, early_out.y)
+
+	var strict := timing_after(0.3, PI - 0.4, true)
+	var relaxed := timing_after(0.3, PI - 0.4)
+	check("the same error is graded harder on keyboard", strict.x < relaxed.x - 0.05 and strict.y < relaxed.y - 0.05, strict.x)
 
 	for rate in [30, 120]:
 		var speed := paddle({hz = rate}).speed as float
@@ -130,8 +134,9 @@ func paddle(options: Dictionary) -> Dictionary:
 
 
 ## Squeezes and releases once at these angles. Returns the timing grades for both.
-func timing_after(press: float, release: float) -> Vector2:
+func timing_after(press: float, release: float, keyboard := false) -> Vector2:
 	var stroke := Boat.PaddleStroke.new(1.0, preload("res://boat/paddling_tuning.tres"))
+	stroke.is_keyboard = keyboard
 	var angle := -1.5
 	while angle < 4.0:
 		stroke.step(1.0 / 60.0, stick(angle, 1.0), 1.0 if angle >= press and angle < release else 0.0)

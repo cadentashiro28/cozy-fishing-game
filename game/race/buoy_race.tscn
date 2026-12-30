@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://world/paddling_lake.tscn" id="1"]
 [ext_resource type="Script" path="res://race/buoy_race.gd" id="2"]
 [ext_resource type="Script" path="res://race/race_course_shapes.gd" id="3"]
 [ext_resource type="Script" path="res://race/race_hud.gd" id="4"]
 [ext_resource type="Script" path="res://race/ghost_boat.gd" id="5"]
+[ext_resource type="Script" path="res://online/online_race.gd" id="6"]
 
 [node name="BuoyRace" instance=ExtResource("1")]
 
@@ -13,7 +14,7 @@ help_text = "Roll both sticks to paddle, or one to turn. Squeeze the triggers in
 Bumpers: look around. Start: restart the race.
 Keyboard: hold A and D to swing the left and right paddles forward, let go to pull. Keep a steady rhythm.
 Boost: press Space as you let go, release it as the pull ends. Hold S to paddle backward.
-Q E look, R restart, F2 thumbsticks, Esc quit
+Q E look, R restart, F2 thumbsticks, F3 two players, F4 swap A/B and X/Y, Esc menu
 Tab or the top face button: switch between two sculling oars and one sweep paddle."
 help_at_bottom = true
 
@@ -30,3 +31,8 @@ script = ExtResource("5")
 [node name="RaceDisplay" type="CanvasLayer" parent="Race" node_paths=PackedStringArray("boat")]
 script = ExtResource("4")
 boat = NodePath("../../Boat")
+
+[node name="OnlineRace" type="CanvasLayer" parent="." node_paths=PackedStringArray("boat", "race")]
+script = ExtResource("6")
+boat = NodePath("../Boat")
+race = NodePath("../Race")

@@ -25,11 +25,15 @@ extends Resource
 ## Stick turns per second where boosts stop getting stronger. Matches the keyboard's pace, so neither input wins by spinning.
 @export var fastest_boost_pace := 0.9
 ## Timing error, in degrees of stick rotation, that still counts as perfect.
-@export var perfect_window_degrees := 20.0
+@export var perfect_window_degrees := 12.0
 ## Timing error where the boost fades to nothing.
-@export var boost_window_degrees := 70.0
+@export var boost_window_degrees := 55.0
 
 @export_group("Keyboard")
+## The same two windows for the keyboard. Tighter, because keys take timing but no stick control.
+## 8 degrees is about 0.025 seconds either way.
+@export var keyboard_perfect_window_degrees := 8.0
+@export var keyboard_boost_window_degrees := 42.0
 ## Pace of a keyboard paddle. At 0.9, swing forward for about 0.55 seconds, then pull for 0.55.
 @export var keyboard_turns_per_second := 0.9
 ## Strength left when the key is let go far too early. Keep above 0.55, or the stroke stops counting.

@@ -24,3 +24,9 @@ Newest last. All from the first brainstorm, December 2026.
 | Rushing the stick's return weakens the next stroke | Pulling normally and flicking the return passed 7 m/s |
 | Keyboard blades hurry to catch up with a slightly early key | A small tempo error cost far more on keyboard than on controller |
 | A second paddle style, the alternating sweep paddle | A different rhythm from the same motions, at a similar top speed |
+| Optional two-player split screen on the lake and in the race | Lets a second person join on another controller or the keyboard |
+| Tighter boost timing, strictest on keyboard | Raises the skill ceiling. The controller also takes stick control, so keys need harder timing to match |
+| Foam sprays from the bow after a perfect boost | Shows a perfect hit in the world instead of on a meter |
+| Friends race online on desktop, with releases on GitHub | Simple to update, and desktop games can use UDP, which keeps the delay low |
+| Each game moves its own boat, and the server shares positions | Paddling never waits for the network |
+| The GitHub repository is public | Friends can download releases without an account |

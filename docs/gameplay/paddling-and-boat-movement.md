@@ -22,6 +22,9 @@
   - Both reach a similar top average speed: about 5.4 m/s sculling and 5.25 m/s with the sweep paddle.
   - With the sweep paddle on keyboard, one tap of Space as you swap sides ends one boost and starts the next.
 - Boost: squeeze as the stick passes forward, release as it reaches the back.
+  - Perfect is within 12 degrees on controller (about 0.037 seconds) and 8 on keyboard (about 0.025). The boost fades to nothing by 55 and 42 degrees.
+  - The keyboard is stricter because it needs only timing, while the sticks also need steering through the circle.
+  - A perfect squeeze and release throws foam up at the bow.
 - Keyboard: A is the left paddle and D is the right. Hold to swing the blade forward, let go to drop it in and pull. Use both together to go straight, or one to turn.
   - The best rhythm is about 0.55 seconds held, then 0.55 let go. Space goes on the opposite beat: press it as you let go, release it as the pull ends.
   - Pressing or letting go off the beat makes that side weaker, so the boat slows or veers.

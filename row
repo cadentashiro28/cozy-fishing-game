@@ -7,7 +7,7 @@ run_tests() {
 	local logs failed=0 name
 	logs="$(mktemp -d)"
 	declare -A jobs
-	for name in test_paddling_feel test_keyboard_paddling test_buoy_race; do
+	for name in test_paddling_feel test_keyboard_paddling test_buoy_race test_two_players test_fishing_rules test_fishing_scene test_bait_and_buttons test_fish_flight test_online_race test_menu; do
 		timeout 120 "$play" --headless --script "res://tests/$name.gd" > "$logs/$name" 2>&1 &
 		jobs[$name]=$!
 	done
@@ -24,14 +24,38 @@ run_tests() {
 	return $failed
 }
 
-case "${1:-lake}" in
-	lake) exec "$play" "${@:2}" ;;
-	race) exec "$play" "${@:2}" res://race/buoy_race.tscn ;;
+# Plays a scene. A 2 straight after "lake", "race", or "fish" means two players.
+play_scene() {
+	local scene="$1" players=()
+	shift
+	if [ "${1:-}" = 2 ]; then
+		players=(-- two-players)
+		shift
+	fi
+	exec "$play" "$@" "$scene" "${players[@]}"
+}
+
+case "${1:-menu}" in
+	menu) exec "$play" "${@:2}" ;;
+	lake) play_scene res://world/paddling_lake.tscn "${@:2}" ;;
+	race) play_scene res://race/buoy_race.tscn "${@:2}" ;;
+	fish) play_scene res://fishing/fishing_lake.tscn "${@:2}" ;;
+	server) exec "$play" --headless -- server "${@:2}" ;;
+	publish) exec "$game/../server/publish.sh" "${@:2}" ;;
+	deploy) exec "$game/../server/deploy.sh" "${@:2}" ;;
 	edit) exec "$play" --editor "${@:2}" ;;
 	test) run_tests ;;
 	help|-h|--help)
-		echo "row         play the calm lake"
+		echo "row         open the menu"
+		echo "row lake    play the calm lake"
 		echo "row race    play the buoy race"
+		echo "row fish    try the fishing prototype"
+		echo "row lake 2  the lake with two players, split screen"
+		echo "row race 2  the race with two players, split screen"
+		echo "row fish 2  fishing with two players, split screen"
+		echo "row server  run a race server on this computer"
+		echo "row publish  release a new version on GitHub"
+		echo "row deploy  put the newest release on the race server"
 		echo "row edit    open the project in Godot"
 		echo "row test    run all the tests" ;;
 	*) echo "Unknown command: $1. Try: row help" >&2; exit 2 ;;

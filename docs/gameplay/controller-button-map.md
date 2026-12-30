@@ -14,6 +14,8 @@ All bindings are **[Proposed]** unless marked. Mechanics live in the linked file
 
 Casting with one stick to wind up and the other to throw is **[Agreed]**. Which stick does which is not.
 
+The fishing prototype tries a fuller version of the casting and fight columns, using every button. See [casting and fighting](casting-and-fish-fighting.md).
+
 ## Looking around while paddling
 
 **[Agreed]** LB and RB turn the head left and right, so both sticks stay free for paddling.
@@ -31,6 +33,7 @@ Casting with one stick to wind up and the other to throw is **[Agreed]**. Which 
 
 **[Proposed]**
 - Triggers must work as simple on/off buttons, because many Switch-style controllers have no analog triggers. Drag during a fish fight needs an on/off version too.
+- F4 swaps A/B and X/Y for controllers that report them the other way around, and remembers it.
 - Refer to buttons by position, not letter. Nintendo and Xbox layouts swap A/B and X/Y.
 - Rumble is a bonus. Sound must carry the same information.
 
