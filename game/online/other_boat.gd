@@ -38,7 +38,7 @@ func _init(connection: Node, racer_name: String, paint: int) -> void:
 	visible = false
 	var hull := Hull.new()
 	add_child(hull)
-	hull.ready.connect(func() -> void: hull.material_override = painted(paint))
+	hull.paint(paint_color(paint))
 	for side: int in [-1, 1]:
 		var paddle := Paddle.new()
 		paddle.name = "LeftPaddle" if side < 0 else "RightPaddle"
@@ -50,7 +50,7 @@ func _init(connection: Node, racer_name: String, paint: int) -> void:
 	add_child(sweep)
 	_name.text = racer_name
 	_name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_name.modulate = PAINTS[paint % PAINTS.size()].lightened(0.6)
+	_name.modulate = paint_color(paint).lightened(0.6)
 	_name.outline_modulate = Color(0.08, 0.2, 0.25)
 	_name.font_size = 64
 	_name.outline_size = 20
@@ -59,12 +59,8 @@ func _init(connection: Node, racer_name: String, paint: int) -> void:
 	add_child(_name)
 
 
-static func painted(paint: int) -> StandardMaterial3D:
-	var look := StandardMaterial3D.new()
-	look.albedo_color = PAINTS[paint % PAINTS.size()]
-	look.roughness = 1.0
-	look.cull_mode = BaseMaterial3D.CULL_DISABLED
-	return look
+static func paint_color(paint: int) -> Color:
+	return PAINTS[paint % PAINTS.size()]
 
 
 func hear(move: Dictionary) -> void:

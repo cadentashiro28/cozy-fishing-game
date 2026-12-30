@@ -5,6 +5,7 @@ extends Node
 ## along the moment they arrive, and owns the clock, the rooms, and the results.
 
 const Messages := preload("res://online/online_messages.gd")
+const Course := preload("res://race/race_course.gd")
 
 const MOST_PLAYERS := 60
 const COUNTDOWN_MS := 6000  ## Long enough for a slow computer to load the lake.
@@ -27,6 +28,7 @@ class Room extends RefCounted:
 	var code := ""
 	var state := WAITING
 	var laps := 1
+	var track := 0
 	var round := 0  ## Counts the races, so games can tell a new one has begun.
 	var go_at := 0.0  ## On the server's clock.
 	var players: Array[Player] = []  ## The first one is the host.
@@ -114,7 +116,7 @@ func _receive(id: int, bytes: PackedByteArray) -> void:
 			Messages.PING: _send(player, Messages.pack(Messages.PONG, {sent = contents.get("sent"), server = now()}), true)
 			Messages.CREATE: _create(player)
 			Messages.JOIN: _join(player, contents.get("code"))
-			Messages.START: _start(player, contents.get("laps"))
+			Messages.START: _start(player, contents.get("laps"), contents.get("track"))
 			Messages.FINISH: _finish(player, contents.get("seconds"))
 
 
@@ -177,11 +179,12 @@ func _leave(player: Player) -> void:
 	_describe(room)
 
 
-func _start(player: Player, laps: Variant) -> void:
+func _start(player: Player, laps: Variant, track: Variant) -> void:
 	var room := player.room
-	if room == null or room.players[0] != player or laps is not int:
+	if room == null or room.players[0] != player or laps is not int or track is not int:
 		return
 	room.laps = clampi(laps, 1, Messages.MAX_LAPS)
+	room.track = clampi(track, 0, Course.TRACKS.size() - 1)
 	room.state = RACING
 	room.round += 1
 	room.go_at = now() + COUNTDOWN_MS
@@ -224,7 +227,7 @@ func _describe(room: Room) -> void:
 	for player in room.players:
 		racers.append({id = player.id, name = player.name, paint = player.paint, finish = player.finish})
 	var bytes := Messages.pack(Messages.ROOM, {
-		code = room.code, is_racing = room.state == RACING, laps = room.laps,
+		code = room.code, is_racing = room.state == RACING, laps = room.laps, track = room.track,
 		round = room.round, go_at = room.go_at, racers = racers})
 	for player in room.players:
 		_send(player, bytes)

@@ -16,7 +16,8 @@ game/
             paddling_tuning.gd                what each number means
             paddle_visuals_and_splash.gd
             paddle_sounds_and_rumble.gd
-            hull_placeholder_shape.gd
+            hull_placeholder_shape.gd         the boat, and its paint color
+            oar_shapes.gd                     oars and the sweep paddle, with realistic blades
             boat_bumping.gd                   two boats nudging apart
             bow_spray.gd                      foam at the bow after a perfect boost
   player/   controller_input.gd, player_camera.gd
@@ -27,13 +28,28 @@ game/
             one_or_two_players.gd             adds player 2 to the lake or race
             lake_ground_shape.gd              where land and water are
             lake_scenery.gd                   placeholder land, trees, lighthouse
-            water/                            wave math and water shader (must match)
-  race/     buoy_race.tscn                    experiment: a timed race on the same lake
-            race_course.gd                    track path, ropes, and obstacle positions
+            water/                            wave math and water shader (must match), laid in tiles
+            surface_looks.gd                  what wood, bark, stone, and paint look like
+            shape_builder.gd                  turned, curved, and soft-edged shapes
+            scattered_copies.gd               draws many copies of one shape cheaply
+            ground.gdshader                   grass, sand, and lake bed
+            plants/                           plant shapes, looks, and the scripts that draw their pictures
+                                              forest.gd picks the level of detail for each tree
+            sky/sunny_sky.exr                 the sky picture, which also lights the lake
+            textures/                         bumpy surfaces, splash shapes, and curl noise
+            bake_sky_and_textures.gd          redraws the sky and textures
+  effects/  splash.gd                         every splash: drops and mist, run on the graphics card
+            splash_motion.gdshader            how they move
+            splash_look.gdshader              how they are drawn
+            splash_over_life.tres             size and fade curves, safe to edit
+  race/     buoy_race.tscn                    a timed race on the same lake, with its own plain look
+            race_course.gd                    turns a track into its path, ropes, and obstacles
+            tracks/                           one file of numbers for each track
             buoy_race.gd                      laps, times, crashes
             lap_recording.gd                  writes down a lap and saves the best one
             ghost_boat.gd                     see-through boat that replays the best lap
             race_course_shapes.gd             placeholder buoys, rocks, start gate
+            race_scenery.gd                   the lake drawn plainly for the race
             race_hud.gd                       timer and speed
   fishing/  fishing_lake.tscn                 experiment: the lake with a rod
             fishing.gd                        rod out, cast, bite, fight, catch
@@ -53,7 +69,8 @@ game/
   ui/       main_menu.tscn, main_menu.gd      the main scene, and the server when started with -- server
             prototype_help_and_debug.gd
   tests/    test_paddling_feel.gd, test_buoy_race.gd, test_two_players.gd, test_fishing_rules.gd,
-            test_fishing_scene.gd, test_bait_and_buttons.gd, test_fish_flight.gd, test_online_race.gd, test_menu.gd, slow_network.gd (a pretend bad connection), fishing_bot.gd (plays for the tests), capture_screenshots.gd
+            test_fishing_scene.gd, test_bait_and_buttons.gd, test_fish_flight.gd, test_online_race.gd, test_menu.gd, test_waves.gd, test_shapes.gd, slow_network.gd (a pretend bad connection), fishing_bot.gd (plays for the tests), capture_screenshots.gd,
+            measure_visuals.gd                speed and pictures from fixed places
 ```
 
 ## Planned [Proposed]

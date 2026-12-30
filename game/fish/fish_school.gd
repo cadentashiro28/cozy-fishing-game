@@ -2,6 +2,7 @@ extends Node3D
 ## Fish wandering near the boats, seen as dark shapes under the surface. Both players share them.
 
 const Species := preload("res://fish/fish_species.gd")
+const Splash := preload("res://effects/splash.gd")
 const Ground := preload("res://world/lake_ground_shape.gd")
 
 const HOW_MANY := 16
@@ -24,7 +25,7 @@ var all: Array[Fish] = []
 
 var _bait: Array[Dictionary] = []
 var _next_rise := 1.0
-var _splash: CPUParticles3D
+var _splash: Splash
 
 
 func _physics_process(delta: float) -> void:
@@ -120,9 +121,9 @@ func _wander(fish: Fish, delta: float, boats: Array) -> void:
 ## Now and then a fish breaks the surface with a small splash.
 func _rise(delta: float, boats: Array) -> void:
 	if _splash == null:
-		_splash = boats[0].get_node("LeftPaddle").make_splash()
-		_splash.initial_velocity_max = 2.4
-		_splash.scale_amount_max = 2.5
+		_splash = Splash.new()
+		_splash.set_speed(0.9, 2.6)
+		_splash.set_size(0.8, 1.6)
 		add_child(_splash)
 	_next_rise -= delta
 	if _next_rise > 0.0:

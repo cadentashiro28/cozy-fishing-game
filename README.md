@@ -22,6 +22,7 @@ docs/
   gameplay/
     controller-button-map.md                    every input, by mode
     paddling-and-boat-movement.md
+    race-tracks-and-tutorials.md                what each track asks, and how to add one
     casting-and-fish-fighting.md
     core-loop-and-day-night-cycle.md
     fish-behavior-trophies-and-release.md       includes feed / mount / release
@@ -35,6 +36,7 @@ docs/
     coves-and-island-layout.md
   art-and-audio/
     visual-style-and-sound.md
+    how-we-build-shapes-and-plants.md
   production/
     decisions-made-and-why.md
     open-questions-not-decided.md

@@ -14,8 +14,20 @@ var angles := [0.0, 0.0]
 
 
 func _initialize() -> void:
-	var course := Course.new()
-	print("Track length %.0f m" % course.length)
+	for which in Course.TRACKS.size():
+		check_track(Course.new(which))
+	check("the first loop still uses its old best lap file", Race.Recording.file_name(Course.new(0).layout()) == "buoy_race_best_lap_9597a505.dat", 0.0)
+	Course.chosen = 1
+	set_up()
+	var squeeze_seconds := drive(400.0, 1)
+	check("a careful paddler gets round Tight squeeze", race.laps_done == 1, squeeze_seconds)
+	tear_down()
+	Course.chosen = 0
+	check_racing()
+
+
+func check_track(course: Course) -> void:
+	print("%s: %.0f m" % [course.track.NAME, course.length])
 
 	var shallowest := -99.0
 	for buoys: PackedVector3Array in [course.left_buoys, course.right_buoys]:
@@ -23,17 +35,44 @@ func _initialize() -> void:
 			shallowest = maxf(shallowest, Ground.height_at(at.x, at.z))
 	check("the whole track is in deep water", shallowest < -0.5, shallowest)
 
+	# Ropes run straight between buoys, so far apart buoys cut into the lane on a sharp corner.
+	var cut := 0.0
+	for buoys: PackedVector3Array in [course.left_buoys, course.right_buoys]:
+		for i in buoys.size():
+			var middle := (buoys[i] + buoys[(i + 1) % buoys.size()]) * 0.5
+			var along := course.length * (i + 0.5) / buoys.size()
+			cut = maxf(cut, course.half_width_at(along) - middle.distance_to(course.point_at(along)))
+	check("ropes barely cut into the lane", cut < 1.0, cut)
+
 	var tightest := 999.0
 	for i in int(course.length):
 		var turn := course.direction_at(i - 2.0).angle_to(course.direction_at(i + 2.0))
-		tightest = minf(tightest, 4.0 / maxf(turn, 0.0001))
-	check("no corner is tighter than the track is wide", tightest > Course.HALF_WIDTH * 1.5, tightest)
+		tightest = minf(tightest, 4.0 / maxf(turn, 0.0001) / course.half_width_at(i))
+	check("the ropes never cross inside a corner", tightest > 1.05, tightest)
 
 	var closest := 999.0
 	for i in course.left_buoys.size():
 		for j in course.right_buoys.size():
 			closest = minf(closest, course.left_buoys[i].distance_to(course.right_buoys[j]))
-	check("the ropes never pinch together", closest > Course.HALF_WIDTH * 1.8, closest)
+	var narrowest := 999.0
+	for i in int(course.length):
+		narrowest = minf(narrowest, course.half_width_at(i))
+	check("the ropes never pinch together", closest > narrowest * 1.8, closest)
+
+	# The last row of an online race waits 22 metres back, and its boats reach 2 metres farther.
+	var room := 999.0
+	for i in course.solid_a.size():
+		if course.solid_radius[i] <= Course.ROPE_RADIUS:
+			continue
+		for back in range(0, 25):
+			for share: float in [-0.6, 0.0, 0.6]:
+				var spot := course.point_at(-back, share * course.half_width_at(0.0))
+				room = minf(room, spot.distance_to(Geometry3D.get_closest_point_to_segment(spot, course.solid_a[i], course.solid_b[i])) - course.solid_radius[i])
+	check("nothing solid is where boats line up", room > 0.7, room)
+
+
+func check_racing() -> void:
+	var course := Course.new()
 
 	# A careful paddler gets round without touching anything.
 	set_up()
@@ -57,11 +96,11 @@ func _initialize() -> void:
 			var flat := Vector3(boat.position.x, 0, boat.position.z)
 			widest = maxf(widest, flat.distance_to(course.point_at(course.distance_along(flat))))
 		tear_down()
-	check("ropes keep the boat on the track", widest < Course.HALF_WIDTH, widest)
+	check("ropes keep the boat on the track", widest < course.track.HALF_WIDTH, widest)
 
 	# Head-on into a rock.
 	set_up()
-	var rock := Course.ROCKS[0] as Array
+	var rock := course.track.ROCKS[0] as Array
 	boat.position = course.point_at(rock[0] * course.length - 6.0, rock[1])
 	var to_rock := course.point_at(rock[0] * course.length, rock[1]) - boat.position
 	boat.heading = atan2(-to_rock.x, -to_rock.z)
@@ -160,7 +199,7 @@ func drive(limit: float, laps: int) -> float:
 
 
 func open_side(distance: float) -> float:
-	for list: Array in [Course.ROCKS, Course.LOGS, Course.REEDS]:
+	for list: Array in [race.course.track.ROCKS, race.course.track.LOGS, race.course.track.REEDS]:
 		for thing: Array in list:
 			var apart := wrapf(distance - thing[0] * race.course.length, -race.course.length * 0.5, race.course.length * 0.5)
 			if absf(apart) < 7.0:

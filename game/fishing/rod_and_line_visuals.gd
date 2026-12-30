@@ -1,6 +1,7 @@
 extends Node3D
 ## The rod, line, float, and leaping fish. The rod bends as the line tightens.
 
+const Splash := preload("res://effects/splash.gd")
 const FishBody := preload("res://fish/fish_body.gd")
 
 const JOINTS := 9
@@ -10,7 +11,7 @@ var _rod := MeshInstance3D.new()
 var _line := MeshInstance3D.new()
 var _float := MeshInstance3D.new()
 var _leaper := FishBody.new()
-var _drips: CPUParticles3D  ## Water flying off a fish in the air.
+var _drips := Splash.new()  ## Water flying off a fish in the air.
 var _painted_for: Variant = null
 var _rod_mesh := ImmediateMesh.new()
 var _line_mesh := ImmediateMesh.new()
@@ -37,11 +38,13 @@ func _ready() -> void:
 	_float.mesh = ball
 	for part: Node3D in [_rod, _line, _float, _leaper]:
 		add_child(part)
-	_drips = _boat.get_node("LeftPaddle").make_splash()
 	_drips.one_shot = false
 	_drips.explosiveness = 0.0
-	_drips.amount = 40
-	_drips.scale_amount_max = 1.8
+	_drips.amount = 50
+	_drips.set_speed(0.3, 1.4)
+	_drips.aim(Vector3.UP, 70.0)
+	_drips.set_mist(0.15)
+	_drips.set_size(0.8, 1.4)
 	_drips.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_drips)
 

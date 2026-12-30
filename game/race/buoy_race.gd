@@ -100,7 +100,7 @@ func _share_best_lap() -> void:
 
 
 func _save_path() -> String:
-	return save_folder.path_join(Recording.file_name())
+	return save_folder.path_join(Recording.file_name(course.layout()))
 
 
 ## Pure race rules, so tests can run them without a scene.

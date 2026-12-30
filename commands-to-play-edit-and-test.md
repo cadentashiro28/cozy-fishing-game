@@ -4,7 +4,8 @@
 |---|---|
 | `row` | Open the menu |
 | `row lake` | Play the calm lake |
-| `row race` | Play the buoy race |
+| `row race` | Play the buoy race on the first track |
+| `row race squeeze` | Play the second track, Tight squeeze. Add `2` for two players |
 | `row fish` | Try the fishing prototype |
 | `row lake 2` | The lake with two players, split screen |
 | `row race 2` | The race with two players, split screen |
@@ -86,6 +87,15 @@ With a catch: bottom saves it for the cat, top mounts it, right releases it.
 
 To try it alone: run `row server`, open the game twice, and use the address `127.0.0.1` in both.
 Setting up a real server: [hosting and latency](docs/production/online-racing-hosting-and-latency.md).
+
+## Checking how it looks and how fast it draws
+
+This saves pictures from fixed places and prints the time per frame. It also prints memory use.
+Leave out `costs` to skip timing bloom and shadows. Add `split` to also time two players.
+
+```bash
+mkdir -p /tmp/pictures && game/play-prototype.sh --script res://tests/measure_visuals.gd -- /tmp/pictures costs
+```
 
 ## Two players
 

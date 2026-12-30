@@ -1,25 +1,25 @@
 extends Node3D
 ## Foam thrown up on both sides of the bow by a perfect boost. The paddles' splash, but bigger.
 
-var _sprays: Array[CPUParticles3D] = []
+const Splash := preload("res://effects/splash.gd")
+
+var _sprays: Array[Splash] = []
 
 
 func _ready() -> void:
 	for side: float in [-1.0, 1.0]:
-		var spray: CPUParticles3D = get_parent().get_node("LeftPaddle").make_splash()
+		var spray := Splash.new()
 		spray.position.x = side * 0.3
-		spray.direction = Vector3(side * 0.7, 1.0, -0.3)
-		spray.spread = 28.0
-		spray.amount = 36
-		spray.lifetime = 0.75
+		spray.amount = 90
 		spray.explosiveness = 0.75
-		spray.initial_velocity_min = 2.0
-		spray.initial_velocity_max = 4.0
-		spray.scale_amount_min = 0.8
-		spray.scale_amount_max = 1.8
+		spray.aim(Vector3(side * 0.7, 1.0, -0.3), 28.0)
+		spray.set_speed(2.0, 4.0)
+		spray.set_size(0.8, 1.5)
+		spray.set_mist(0.4)
 		spray.local_coords = true  # Travels with the boat, which would otherwise outrun it.
 		add_child(spray)
 		_sprays.append(spray)
+	_sprays[0].warm_up()
 
 
 func _physics_process(_delta: float) -> void:

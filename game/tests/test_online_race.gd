@@ -124,18 +124,18 @@ func check_race() -> void:
 	check("an impossible finish is ignored", a.room.racers[1].finish == 0.0)
 	b.finish(5.0)
 	race.laps_done = 1
-	await seconds(0.4)
+	await until(func() -> bool: return not a.room.is_racing)
 	check("both finishes arrive and the race ends", not a.room.is_racing and a.room.racers.all(func(racer: Dictionary) -> bool: return racer.finish > 0.0))
 	check("the standings put the faster one first", online._describe_standings().begins_with("1  Bo") == (a.room.racers[0].finish > 5.0))
-	a.start_race(2)
-	await seconds(0.5)
-	check("racing again lines everyone up", a.room.is_racing and a.room.round == 2 and boat.is_held and race.laps_done == 0)
+	a.start_race(2, 1)
+	await until(func() -> bool: return a.room.round == 2 and boat.is_held)
+	check("racing again lines everyone up", a.room.is_racing and a.room.round == 2 and a.room.track == 1 and boat.is_held and race.laps_done == 0)
 
 	a.close()
-	await seconds(0.6)
+	await until(func() -> bool: return b.room.racers.size() == 1)
 	check("when the host leaves, someone else hosts", b.is_host() and b.room.racers.size() == 1)
 	b.close()
-	await seconds(0.5)
+	await until(func() -> bool: return server.rooms.is_empty())
 	check("empty rooms are removed", server.rooms.is_empty())
 
 

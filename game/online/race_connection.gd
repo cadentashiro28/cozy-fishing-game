@@ -79,8 +79,9 @@ func join_room(code: String) -> void:
 	_send(Messages.pack(Messages.JOIN, {code = code.strip_edges().to_upper()}))
 
 
-func start_race(laps: int) -> void:
-	_send(Messages.pack(Messages.START, {laps = laps}))
+## Track is its place in the list in race_course.gd.
+func start_race(laps: int, track := 0) -> void:
+	_send(Messages.pack(Messages.START, {laps = laps, track = track}))
 
 
 func finish(seconds: float) -> void:

@@ -19,7 +19,6 @@ func _ready() -> void:
 	look.albedo_color = Color(0.42, 0.27, 0.75, 0.6)  # Violet, because nothing else on the lake is.
 	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	look.cull_mode = BaseMaterial3D.CULL_DISABLED
 	look.render_priority = 1  # Drawn after the water, which would otherwise cover it.
 	# Fades out up close, so it never blocks the view.
 	look.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA

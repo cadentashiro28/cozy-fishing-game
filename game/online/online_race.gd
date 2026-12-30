@@ -8,7 +8,7 @@ const Bumping := preload("res://boat/boat_bumping.gd")
 const RaceHud := preload("res://race/race_hud.gd")
 
 const STEPS_PER_MESSAGE := 2  ## 30 messages a second.
-const LANES: Array[float] = [-4.0, 0.0, 4.0]
+const LANES: Array[float] = [-0.6, 0.0, 0.6]  ## Shares of the way from the middle to a rope.
 const FIRST_ROW := 16.0  ## Metres behind the start line.
 const BETWEEN_ROWS := 6.0
 const SMALLEST_THUD := 0.6
@@ -103,8 +103,8 @@ func _on_room_changed() -> void:
 func _line_up(slot: int, paint: int) -> void:
 	_round = _connection.room.round
 	is_done = false
-	boat.get_node("Hull").material_override = OtherBoat.painted(paint)
-	race.start_right = LANES[slot % LANES.size()]
+	boat.get_node("Hull").paint(OtherBoat.paint_color(paint))
+	race.start_right = LANES[slot % LANES.size()] * race.course.half_width_at(0.0)
 	race.run_up = FIRST_ROW + BETWEEN_ROWS * (slot / LANES.size())
 	race.begin()
 	boat.is_held = true
@@ -177,4 +177,4 @@ func _unhandled_input(event: InputEvent) -> void:
 	var is_start: bool = (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER]) \
 		or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START)
 	if is_start and not _is_cut_off() and _connection.is_host() and (is_done or not _connection.room.is_racing):
-		_connection.start_race(_connection.room.laps)
+		_connection.start_race(_connection.room.laps, _connection.room.track)

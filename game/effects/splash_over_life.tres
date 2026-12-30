@@ -1,0 +1,19 @@
+[gd_resource type="CurveXYZTexture" format=3]
+
+[sub_resource type="Curve" id="Curve_4xwh2"]
+_data = [Vector2(0, 0.4), 0.0, 7.5000005, 1, 1, Vector2(0.08, 1), 7.5000005, -0.3846153, 1, 1, Vector2(0.6, 0.8), -0.3846153, -1.3750002, 1, 1, Vector2(1, 0.25), -1.3750002, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_u3eyj"]
+_data = [Vector2(0, 0.25), 0.0, 2.0, 1, 1, Vector2(0.25, 0.75), 2.0, 0.33333334, 1, 1, Vector2(1, 1), 0.33333334, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_anmab"]
+_data = [Vector2(0, 1), 0.0, -0.42857134, 1, 1, Vector2(0.35, 0.85), -0.42857134, -1.3076924, 1, 1, Vector2(1, 0), -1.3076924, 0.0, 1, 1]
+point_count = 3
+
+[resource]
+width = 64
+curve_x = SubResource("Curve_4xwh2")
+curve_y = SubResource("Curve_u3eyj")
+curve_z = SubResource("Curve_anmab")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://world/paddling_lake.tscn" id="1"]
 [ext_resource type="Script" path="res://race/buoy_race.gd" id="2"]
@@ -6,8 +6,50 @@
 [ext_resource type="Script" path="res://race/race_hud.gd" id="4"]
 [ext_resource type="Script" path="res://race/ghost_boat.gd" id="5"]
 [ext_resource type="Script" path="res://online/online_race.gd" id="6"]
+[ext_resource type="Script" path="res://race/race_scenery.gd" id="7"]
+[ext_resource type="Shader" path="res://world/water/water_surface.gdshader" id="8"]
+
+[sub_resource type="ProceduralSkyMaterial" id="plain_sky_look"]
+sky_top_color = Color(0.2, 0.55, 0.88, 1)
+sky_horizon_color = Color(0.72, 0.9, 0.97, 1)
+sky_curve = 0.25
+ground_bottom_color = Color(0.3, 0.62, 0.72, 1)
+ground_horizon_color = Color(0.72, 0.9, 0.97, 1)
+sun_angle_max = 3.0
+
+[sub_resource type="Sky" id="plain_sky"]
+sky_material = SubResource("plain_sky_look")
+radiance_size = 0
+
+[sub_resource type="Environment" id="plain_air"]
+background_mode = 2
+sky = SubResource("plain_sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.88, 1, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="ShaderMaterial" id="plain_water"]
+render_priority = 0
+shader = ExtResource("8")
+shader_parameter/wave_time = 0.0
+shader_parameter/deep_color = Color(0.05, 0.5, 0.72, 1)
+shader_parameter/bright_color = Color(0.3, 0.76, 0.88, 1)
+shader_parameter/ripple_strength = 0.0
 
 [node name="BuoyRace" instance=ExtResource("1")]
+
+[node name="Environment" parent="." index="0"]
+environment = SubResource("plain_air")
+
+[node name="Sun" parent="." index="1"]
+light_energy = 0.95
+shadow_enabled = false
+
+[node name="Scenery" parent="." index="2"]
+script = ExtResource("7")
+
+[node name="Water" parent="." index="3"]
+look = SubResource("plain_water")
 
 [node name="Interface" parent="." index="5"]
 help_text = "Roll both sticks to paddle, or one to turn. Squeeze the triggers in time for a boost.

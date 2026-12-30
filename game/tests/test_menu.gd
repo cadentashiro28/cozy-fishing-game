@@ -24,6 +24,15 @@ func _initialize() -> void:
 		await scene_changed
 		await steps(5)
 		check("%s opens %s, and Esc comes back" % [words, opened], current_scene.name == "MainMenu" and opened != "MainMenu")
+	push("Track: First loop")
+	push("Buoy race")
+	await scene_changed
+	await steps(5)
+	check("the menu picks the track", current_scene.get_node("Race").course.track.NAME == "Tight squeeze")
+	press(KEY_ESCAPE)
+	await scene_changed
+	await steps(5)
+	check("the menu remembers the track", find_button("Track: Tight squeeze") != null)
 	push("Race friends online")
 	await check_online()
 	print("ALL PASSED" if failures == 0 else "%d FAILED" % failures)
@@ -48,7 +57,7 @@ func check_online() -> void:
 	push("Start the race")
 	await scene_changed
 	await steps(5)
-	check("starting opens the race", current_scene.name == "BuoyRace" and current_scene.has_node("OnlineRace"))
+	check("starting opens the race", current_scene.name == "BuoyRace" and current_scene.has_node("OnlineRace") and current_scene.get_node("Race").course.track.NAME == "Tight squeeze")
 	press(KEY_ESCAPE)
 	await scene_changed
 	await steps(10)
@@ -67,11 +76,17 @@ func check_online() -> void:
 
 
 func push(words: String) -> void:
+	var button := find_button(words)
+	check("found the button: " + words, button != null)
+	if button != null:
+		button.pressed.emit()
+
+
+func find_button(words: String) -> Button:
 	for button: Button in current_scene.find_children("*", "Button", true, false):
 		if button.text == words and button.is_visible_in_tree() and not button.disabled:
-			button.pressed.emit()
-			return
-	check("found the button: " + words, false)
+			return button
+	return null
 
 
 func press(key: Key) -> void:

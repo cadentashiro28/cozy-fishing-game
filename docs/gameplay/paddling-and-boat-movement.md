@@ -35,3 +35,19 @@
 - Paddling faster than 0.9 turns per second does not make boosts stronger. Flicking the stick quickly through the return weakens the next stroke. Otherwise the controller could outrun the keyboard.
 - First playtest on a Switch Pro Controller: the owner loved it and asked for longer rumble, which was added.
 - Still to test: thumb comfort after 15 minutes.
+
+## Turning with one boost
+Found by playing: paddle both sides, but boost only one. Simulated with two oars at 0.9 turns per second:
+
+| Paddling | Speed | Turning | Circle radius |
+|---|---|---|---|
+| Both boosted perfectly | 5.4 m/s | none | straight |
+| One perfect, the other squeezed 35 degrees late | 4.4 m/s | 13 degrees a second | 19 m |
+| One perfect, the other plain | 3.7 m/s | 20 degrees a second | 11 m |
+| One squeezed 35 degrees late, the other plain | 3.4 m/s | 6 degrees a second | 31 m |
+| One perfect, the other resting | 1.5 m/s | 48 degrees a second | 2 m |
+
+- The squeeze decides how hard a boost turns the boat. The release only adds forward speed.
+- The first track's tightest corner is about 10 m, so one boosted side gets round everything.
+  The second track's hairpin needs an oar at rest. See [race tracks](race-tracks-and-tutorials.md).
+- A crash at full speed costs about 1.8 seconds.

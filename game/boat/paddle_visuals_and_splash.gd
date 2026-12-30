@@ -1,45 +1,26 @@
 extends Node3D
 ## One visible paddle. It copies its stick exactly, so the player can see their timing.
 
+const Splash := preload("res://effects/splash.gd")
+const Oars := preload("res://boat/oar_shapes.gd")
+const BLADE_AT := 1.55  ## Metres out from the side of the boat.
+
 @export_enum("Left:-1", "Right:1") var side := -1
 
-var _splash: CPUParticles3D
+var _splash := Splash.new()
 var _lift := 1.0
 var _swing := 0.0
+var _turn := 0.0
+var _oar := MeshInstance3D.new()
 
 
 func _ready() -> void:
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color("a9713f")
-	var blade_paint := StandardMaterial3D.new()
-	blade_paint.albedo_color = Color("d9583b")
-	_add_box(Vector3(1.9, 0.05, 0.05), Vector3(side * 0.5, 0, 0), wood)
-	_add_box(Vector3(0.5, 0.03, 0.2), Vector3(side * 1.55, 0, 0), blade_paint)
+	_oar.mesh = Oars.oar(BLADE_AT)
+	add_child(_oar)
+	_turn_blade()
 
-	_splash = make_splash()
-	_splash.position = Vector3(side * 1.55, 0, 0)
+	_splash.position = Vector3(side * BLADE_AT, 0, 0)
 	add_child(_splash)
-
-
-func make_splash() -> CPUParticles3D:
-	var splash := CPUParticles3D.new()
-	splash.emitting = false
-	splash.one_shot = true
-	splash.explosiveness = 0.9
-	splash.amount = 14
-	splash.lifetime = 0.6
-	splash.direction = Vector3.UP
-	splash.spread = 40.0
-	splash.initial_velocity_min = 0.8
-	splash.initial_velocity_max = 1.8
-	var drop := BoxMesh.new()
-	drop.size = Vector3.ONE * 0.04
-	var drop_look := StandardMaterial3D.new()
-	drop_look.albedo_color = Color("e8fbff")
-	drop_look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	drop.material = drop_look
-	splash.mesh = drop
-	return splash
 
 
 func _physics_process(delta: float) -> void:
@@ -51,15 +32,18 @@ func _physics_process(delta: float) -> void:
 	_swing = lerpf(_swing, target_swing, ease)
 	_lift = lerpf(_lift, target_lift, ease)
 	rotation = Vector3(0, side * _swing, side * _lift)
+	_turn = lerpf(_turn, uprightness(stroke.phase) if stroke.is_paddling else 0.0, 1.0 - exp(-24.0 * delta))
+	_turn_blade()
 	if stroke.entered_water:
 		_splash.restart()
 
 
-func _add_box(size: Vector3, at: Vector3, look: Material) -> void:
-	var box := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	mesh.material = look
-	box.mesh = mesh
-	box.position = at
-	add_child(box)
+## Rowers stand the blade up to pull, then lay it flat so it slips through the air on the way back.
+## It is already upright as it goes in. 0 is flat and 1 is upright.
+static func uprightness(phase: float) -> float:
+	return smoothstep(-0.55, -0.05, sin(phase))
+
+
+## The hollow side of the spoon faces the back of the boat, where it pushes the water.
+func _turn_blade() -> void:
+	_oar.basis = Basis(Vector3.RIGHT, _turn * PI * 0.5) * Basis(Vector3.UP, PI if side < 0 else 0.0)

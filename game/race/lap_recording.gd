@@ -1,8 +1,6 @@
 extends RefCounted
 ## One lap written down as it happens, so a ghost can replay it. Can be saved to a file.
 
-const Course := preload("res://race/race_course.gd")
-
 const SECONDS_BETWEEN := 0.05
 const FORMAT := 1
 ## Each moment is: x, z, heading, left paddle angle, right paddle angle.
@@ -72,6 +70,5 @@ func load_from(path: String) -> bool:
 
 
 ## Every version of the track gets its own file, so changing the track never erases or misuses an old best.
-static func file_name() -> String:
-	var track := str([Course.PATH, Course.HALF_WIDTH, Course.ROCKS, Course.LOGS, Course.REEDS])
-	return "buoy_race_best_lap_%s.dat" % track.md5_text().left(8)
+static func file_name(layout: Array) -> String:
+	return "buoy_race_best_lap_%s.dat" % str(layout).md5_text().left(8)

@@ -30,3 +30,7 @@ Newest last. All from the first brainstorm, December 2026.
 | Friends race online on desktop, with releases on GitHub | Simple to update, and desktop games can use UDP, which keeps the delay low |
 | Each game moves its own boat, and the server shares positions | Paddling never waits for the network |
 | The GitHub repository is public | Friends can download releases without an account |
+| Fishing and racing get different looks | Fishing sells atmosphere. Racing sells control, course, and speed, so scenery must not compete with the rocks |
+| Fishing aims at an average or low-to-mid gaming PC, racing at any computer | Atmosphere needs a stronger computer. A race needs everyone's friends to be able to join |
+| Both stay in one project for now | They share the boat, paddling, water, and lake, so each fix is made once |
+| Tutorial tracks teach one idea each, and race tracks combine them | New players learn step by step, while race tracks stay worth replaying |

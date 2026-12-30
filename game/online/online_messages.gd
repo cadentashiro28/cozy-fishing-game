@@ -3,7 +3,7 @@ extends RefCounted
 ## Every message is one byte for its kind, then its contents.
 
 ## Raise this whenever a message changes. Games and servers with different numbers refuse each other politely.
-const PROTOCOL := 1
+const PROTOCOL := 2
 const DEFAULT_PORT := 24680
 const MAX_RACERS := 6
 const MAX_LAPS := 5

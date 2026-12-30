@@ -5,6 +5,7 @@ extends Control
 const Connection := preload("res://online/race_connection.gd")
 const RaceServer := preload("res://online/race_server.gd")
 const Messages := preload("res://online/online_messages.gd")
+const Course := preload("res://race/race_course.gd")
 const TwoPlayers := preload("res://world/one_or_two_players.gd")
 
 const LAKE := "res://world/paddling_lake.tscn"
@@ -31,6 +32,7 @@ var _racers := Label.new()
 var _laps := Button.new()
 var _start := Button.new()
 var _lap_count := 2
+var _track_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -124,6 +126,7 @@ func _build_pages() -> void:
 	var main := _add_page("main", "Cozy Fishing Game")
 	_add_button(main, "Paddle the lake", _play.bind(LAKE))
 	_add_button(main, "Buoy race", _play.bind(RACE))
+	_add_track_button(main)
 	_add_button(main, "Fishing", _play.bind(FISHING))
 	_players.pressed.connect(func() -> void:
 		TwoPlayers.two_players = not TwoPlayers.two_players
@@ -153,8 +156,9 @@ func _build_pages() -> void:
 		_lap_count = _lap_count % Messages.MAX_LAPS + 1
 		_describe_room())
 	room.add_child(_laps)
+	_add_track_button(room)
 	_start.text = "Start the race"
-	_start.pressed.connect(func() -> void: Connection.current.start_race(_lap_count))
+	_start.pressed.connect(func() -> void: Connection.current.start_race(_lap_count, Course.chosen))
 	room.add_child(_start)
 	_add_button(room, "Leave", _go_back)
 
@@ -193,6 +197,19 @@ func _add_button(page: Node, words: String, action: Callable) -> Button:
 	button.pressed.connect(action)
 	page.add_child(button)
 	return button
+
+
+## Each press moves on to the next track. Every track button shows the same choice.
+func _add_track_button(page: Node) -> void:
+	_track_buttons.append(_add_button(page, "", func() -> void:
+		Course.chosen = (Course.chosen + 1) % Course.TRACKS.size()
+		_describe_track()))
+	_describe_track()
+
+
+func _describe_track() -> void:
+	for button in _track_buttons:
+		button.text = "Track: " + Course.TRACKS[Course.chosen].NAME
 
 
 func _add_field(page: Node, words: String, field: LineEdit, longest: int) -> void:
@@ -288,6 +305,7 @@ func _on_failed(why: String) -> void:
 func _on_room_changed() -> void:
 	if Connection.current.room.is_racing:
 		TwoPlayers.two_players = false
+		Course.chosen = Connection.current.room.track
 		get_tree().change_scene_to_file.call_deferred(RACE)
 		return
 	if not _pages.room.visible:
@@ -305,6 +323,7 @@ func _describe_room() -> void:
 	_racers.text = "\n".join(names)
 	_laps.text = "Laps: %d" % _lap_count
 	_laps.visible = is_host
+	_track_buttons[1].visible = is_host
 	_start.visible = is_host
 	status.text = "Tell your friends the code, then start when everyone is here." if is_host else "Waiting for %s to start." % room.racers[0].name
 	if get_viewport().gui_get_focus_owner() == null or not get_viewport().gui_get_focus_owner().is_visible_in_tree():
